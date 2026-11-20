@@ -1,4 +1,4 @@
-﻿# Estado Actual del Sistema — MuniHuamanga V2
+# Estado Actual del Sistema — MuniHuamanga V2
 ## Informe de Auditoría y Estado Operativo Consolidado
 
 **Proyecto:** Sistema de Gestión de Licencias de Funcionamiento
