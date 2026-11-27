@@ -1,5 +1,9 @@
 {
     "java.compile.nullAnalysis.mode": "disabled",
     "java.configuration.updateBuildConfiguration": "automatic",
-    "java.autobuild.enabled": true
-}
+    "java.autobuild.enabled": true,
+    "files.exclude": {
+        "**/target": true,
+        "**/.m2-upgrade": true
+    }
+}
