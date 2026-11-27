@@ -13,8 +13,6 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 import pe.gob.munihuamanga.licencias.common.dto.Anexo1ItseDto;
@@ -23,9 +21,7 @@ import pe.gob.munihuamanga.licencias.common.enums.NivelRiesgo;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 /**
  * Generador PDF Oficial del Anexo 1 ITSE:
@@ -36,16 +32,12 @@ import java.time.format.DateTimeFormatter;
  */
 @Slf4j
 @Component
-public class Anexo1ItsePdfGenerator {
+public class Anexo1ItsePdfGenerator extends AbstractPdfMunicipalGenerator {
 
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-    // Paleta institucional Defensa Civil / Municipalidad de Huamanga
-    private static final Color COLOR_PRIMARY = new Color(0, 43, 92);       // #002b5c
-    private static final Color COLOR_SEC_BAR = new Color(30, 58, 138);     // Azul institucional
-    private static final Color COLOR_BORDER = new Color(100, 116, 139);    // #64748b
-    private static final Color COLOR_BG_CELL = new Color(248, 250, 252);
-    private static final Color COLOR_YELLOW_TINT = new Color(255, 253, 231);
+    // Alias hacia la paleta institucional heredada de AbstractPdfMunicipalGenerator
+    private static final Color COLOR_PRIMARY = COLOR_PRIMARY_NAVY;
+    private static final Color COLOR_BG_CELL = COLOR_LIGHT_GRAY;
+    private static final Color COLOR_YELLOW_TINT = COLOR_YELLOW_CELL;
 
     // Tipografías compactas para formato oficial de 1 sola página
     private static final Font F_INST = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 6.5f, COLOR_PRIMARY);
@@ -59,18 +51,12 @@ public class Anexo1ItsePdfGenerator {
     private static final Font F_VAL = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 5.8f, Color.BLACK);
     private static final Font F_CHECK = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 6.5f, COLOR_PRIMARY);
 
-    private final ResourceLoader resourceLoader;
-
-    @Value("${muni.documentos.escudo-path:classpath:static/img/escudo-huamanga.png}")
-    private String escudoPath;
-
     public Anexo1ItsePdfGenerator(ResourceLoader resourceLoader) {
-        this.resourceLoader = resourceLoader;
+        super(resourceLoader);
     }
 
     public Anexo1ItsePdfGenerator() {
-        this.resourceLoader = null;
-        this.escudoPath = "classpath:static/img/escudo-huamanga.png";
+        super();
     }
 
     public byte[] generarPdf(ExpedienteResponseDto exp) {
@@ -417,17 +403,7 @@ public class Anexo1ItsePdfGenerator {
     }
 
     private Image obtenerEscudoImage() {
-        try {
-            if (resourceLoader != null) {
-                Resource resource = resourceLoader.getResource(escudoPath);
-                if (resource.exists()) {
-                    try (InputStream is = resource.getInputStream()) {
-                        return Image.getInstance(is.readAllBytes());
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
-        return null;
+        return obtenerEscudo(38f, 38f);
     }
 
     private Anexo1ItseDto convertirExpedienteADto(ExpedienteResponseDto exp) {
