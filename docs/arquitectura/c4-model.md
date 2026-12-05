@@ -418,7 +418,7 @@ graph TD
     end
 
     subgraph AZURE ["Microsoft Azure — rg-munihuamanga (Canada Central)"]
-        ACR["<b>Azure Container Registry</b><br/>acrmunihuamanga2601.azurecr.io<br/>munihuamanga-api:v2.0.1 (Basic)"]:::azureReg
+        ACR["<b>Azure Container Registry</b><br/>acrmunihuamanga2601.azurecr.io<br/>munihuamanga-api:v2.0.2 (Basic)"]:::azureReg
 
         subgraph ACA ["Azure Container Apps (env-munihuamanga)"]
             APP["<b>Container App: app-munihuamanga</b><br/>Java 21 LTS + Spring Boot 3.5.16<br/>Monolito Modular + Portales Estáticos<br/>1.0 vCPU / 2.0 GiB | Escala 1-2 réplicas<br/>Ingress HTTPS 443 -> Puerto 8081"]:::azureApp

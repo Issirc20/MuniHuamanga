@@ -34,5 +34,5 @@ jobs:
           sbom: false
           push: true
           tags: |
-            acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.1
+            acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.2
             acrmunihuamanga2601.azurecr.io/munihuamanga-api:latest

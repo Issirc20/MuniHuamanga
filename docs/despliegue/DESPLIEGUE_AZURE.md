@@ -2,7 +2,7 @@
 ## Sprint 3: Integración y Despliegue en la Nube (Azure for Students)
 
 > **Entidad:** Municipalidad Provincial de Huamanga (Ayacucho, Perú)  
-> **Versión Desplegada:** `v2.0.1` (`acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.1`)  
+> **Versión Desplegada:** `v2.0.2` (`acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.2`)  
 > **Proveedor Cloud:** Microsoft Azure (Suscripción *Azure for Students*)  
 > **Región:** `Canada Central` (`canadacentral`)  
 > **Grupo de Recursos:** `rg-munihuamanga`  
@@ -32,7 +32,7 @@ La solución se desplegó bajo una arquitectura **Cloud-Native en contenedores**
 | :--- | :--- | :--- | :--- |
 | **Grupo de Recursos** | `rg-munihuamanga` | Región `Canada Central` | Agrupación lógica y gobierno del ciclo de vida de recursos. |
 | **CI/CD Pipeline** | GitHub Actions | [`.github/workflows/deploy-azure.yml`](../../.github/workflows/deploy-azure.yml) | Compila el `Dockerfile` multi-stage (`linux/amd64`) y publica en ACR en cada `push`. |
-| **Azure Container Registry (ACR)** | `acrmunihuamanga2601` | SKU `Basic`, admin habilitado | Registro privado de imágenes Docker (`munihuamanga-api:v2.0.1` y `latest`). |
+| **Azure Container Registry (ACR)** | `acrmunihuamanga2601` | SKU `Basic`, admin habilitado | Registro privado de imágenes Docker (`munihuamanga-api:v2.0.2` y `latest`). |
 | **Azure Container Apps Environment** | `env-munihuamanga` | Perfil `Consumption`, `--logs-destination none` | Entorno administrado serverless para la ejecución del contenedor. |
 | **Azure Container App** | `app-munihuamanga` | `1.0 vCPU`, `2.0 GiB RAM`, `min=1 / max=2` réplicas, Ingress HTTPS externo → puerto `8081` | Ejecuta el Monolito Modular Spring Boot 3.5.16 / Java 21 + interfaces web estáticas. |
 | **Azure Database for PostgreSQL** | `pg-munihuamanga-2601` | Flexible Server v15, `Standard_B1ms` (Burstable), `32 GiB`, BD `muni_licencias_db`, `sslmode=require` | Base de datos relacional ACID administrada con respaldos automáticos (7 días). |
@@ -49,7 +49,7 @@ graph LR
     end
 
     subgraph AzureCloud ["Microsoft Azure — rg-munihuamanga (Canada Central)"]
-        ACR["Azure Container Registry<br/>acrmunihuamanga2601.azurecr.io<br/>munihuamanga-api:v2.0.1"]
+        ACR["Azure Container Registry<br/>acrmunihuamanga2601.azurecr.io<br/>munihuamanga-api:v2.0.2"]
         subgraph ACAEnv ["Azure Container Apps (env-munihuamanga)"]
             APP["Container App: app-munihuamanga<br/>Java 21 LTS + Spring Boot 3.5.16<br/>Monolito Modular + Portales Web<br/>Puerto interno: 8081 | 1 vCPU / 2 GiB"]
         end
@@ -60,7 +60,7 @@ graph LR
 
     REPO -->|"git push"| GHA
     GHA -->|"docker push (ACR Secrets)"| ACR
-    ACR -->|"Pull imagen v2.0.1"| APP
+    ACR -->|"Pull imagen v2.0.2"| APP
     USERS -->|"HTTPS 443 (TLS automático)"| APP
     APP -->|"JDBC TCP 5432 (sslmode=require)"| PG
 ```
@@ -109,7 +109,7 @@ az acr create -g rg-munihuamanga -n acrmunihuamanga2601 --location canadacentral
 ### 5.3. Compilación y publicación automatizada con GitHub Actions (CI/CD)
 Debido a que la suscripción *Azure for Students* restringe `az acr build` (`TasksOperationsNotAllowed`), la construcción de la imagen Docker multi-stage se automatizó mediante [`.github/workflows/deploy-azure.yml`](../../.github/workflows/deploy-azure.yml):
 1. Configurar secretos `ACR_USERNAME` y `ACR_PASSWORD` en **GitHub → Settings → Secrets and variables → Actions**.
-2. Al hacer `git push` en `develop/munihuamanga-v2`, GitHub Actions compila `./Dockerfile` usando **Docker Buildx** con `platforms: linux/amd64`, `provenance: false` y `sbom: false` (garantizando compatibilidad total de manifests con Azure Container Apps) y publica `acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.1`.
+2. Al hacer `git push` en `develop/munihuamanga-v2`, GitHub Actions compila `./Dockerfile` usando **Docker Buildx** con `platforms: linux/amd64`, `provenance: false` y `sbom: false` (garantizando compatibilidad total de manifests con Azure Container Apps) y publica `acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.2`.
 
 ### 5.4. Creación y actualización de Azure Container Apps
 ```bash
@@ -121,7 +121,7 @@ az containerapp env create -n env-munihuamanga -g rg-munihuamanga --location can
 # Crear Container App en puerto 8081 conectada a PostgreSQL
 az containerapp create \
   -n app-munihuamanga -g rg-munihuamanga --environment env-munihuamanga \
-  --image acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.1 \
+  --image acrmunihuamanga2601.azurecr.io/munihuamanga-api:v2.0.2 \
   --registry-server acrmunihuamanga2601.azurecr.io \
   --registry-username acrmunihuamanga2601 \
   --registry-password "$ACR_PASS" \
@@ -152,6 +152,7 @@ az containerapp create \
 | `TasksOperationsNotAllowed` en `az acr build` | Restricción de *ACR Tasks* en cuentas estudiantiles | Implementación de CI/CD en **GitHub Actions** (`deploy-azure.yml`) con `docker push`. |
 | `BuildFailed: image was not found` pese a existir en ACR | `docker/build-push-action@v6` agrega attestations OCI por defecto | Deshabilitación explícita con `provenance: false`, `sbom: false` y `platforms: linux/amd64`. |
 | Bloqueo Paso 1 → Paso 2 en `portal-ciudadano.js` | Frontend consultaba `/api/cuentas/documento/{dni}` (solo funcionarios, `403`) | Resolución del `cuentaId` desde `representaciones` / `GET /api/auth/me` y consulta a `GET /api/cuentas/{id}` (`200 OK`), preservando ADR-02. |
+| Error `localhost:8081` al iniciar sesión en `portal-interno.html` en Azure | `portal-interno.js` exigía `window.location.port === '8081'` y en HTTPS (puerto 443) caía al fallback `http://localhost:8081` | Ajuste de `BACKEND_BASE` a ruta relativa para cualquier origen `http`/`https`, manteniendo compatibilidad local y cloud. |
 
 ---
 

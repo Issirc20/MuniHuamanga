@@ -1,4 +1,4 @@
-const BACKEND_BASE = (window.location.protocol.startsWith('http') && window.location.port === '8081') ? '' : 'http://localhost:8081';
+const BACKEND_BASE = window.location.protocol.startsWith('http') ? '' : 'http://localhost:8081';
 const API_BASE = `${BACKEND_BASE}/api/expedientes`;
 const API_FORMULARIOS = `${BACKEND_BASE}/api/formularios`;
 const API_AUTH = `${BACKEND_BASE}/api/auth`;
@@ -161,7 +161,7 @@ async function iniciarSesion() {
  } catch (err) {
  if (errorBox) {
  if (err.name === 'TypeError' || (err.message && err.message.toLowerCase().includes('fetch'))) {
- errorBox.innerText = 'No se pudo conectar con el servidor backend en http://localhost:8081. Verifique que la aplicación Spring Boot esté iniciada.';
+ errorBox.innerText = 'No se pudo conectar con el servidor backend. Verifique la conexión y vuelva a intentar.';
  } else {
  errorBox.innerText = err.message || 'Error al iniciar sesión.';
  }
