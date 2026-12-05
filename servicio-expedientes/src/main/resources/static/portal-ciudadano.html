@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <meta name="description" content="Portal Ciudadano para el trámite digital de Licencia de Funcionamiento — Municipalidad Provincial de Huamanga. Ley N° 28976.">
- <title>Portal Ciudadano — Licencia de Funcionamiento | MuniHuamanga</title>
+ <meta name="description" content="Portal Ciudadano para el trámite digital de Licencia de Funcionamiento - Municipalidad Provincial de Huamanga. Ley N° 28976.">
+ <title>Portal del Administrado - Licencia de Funcionamiento | MuniHuamanga</title>
  <link rel="stylesheet" href="css/styles.css">
  <!-- Leaflet Map CSS para geolocalización de establecimientos (M02) -->
  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -108,7 +108,7 @@
  <div class="shield-icon"><img src="img/escudo-huamanga.png" alt="Escudo de Huamanga"></div>
  <div>
  <h1>MUNICIPALIDAD PROVINCIAL DE HUAMANGA</h1>
- <p>Portal del Administrado — Licencias de Funcionamiento (Ley N° 28976)</p>
+ <p>Portal del Administrado - Licencias de Funcionamiento (Ley N° 28976)</p>
  </div>
  </div>
  <nav class="app-nav">
@@ -119,10 +119,8 @@
  <!-- Barra de Sesión Ciudadana -->
  <div id="ciudadanoAuthBox" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
  <div id="anonimoControls" style="display: flex; gap: 0.5rem;">
- <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalLoginCiudadano()" style="font-size: 0.82rem; font-weight: 700;"> Sesión
- </button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalRegistroCuenta()" style="font-size: 0.82rem; font-weight: 700; background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.4);">se
- </button>
+ <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalLoginCiudadano()" style="font-size: 0.82rem; font-weight: 700;">Iniciar Sesión</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalRegistroCuenta()" style="font-size: 0.82rem; font-weight: 700; background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.4);">Registrarse</button>
  </div>
  <div id="autenticadoControls" style="display: none; align-items: center; gap: 0.5rem;">
  <div class="user-auth-bar">
@@ -131,8 +129,7 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="mostrarPestana('mis-tramites')" style="font-size: 0.8rem; background: #059669; border-color: #047857; color: white; font-weight: 600;">
  Mis Trámites
  </button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarSesionCiudadana()" style="font-size: 0.8rem; background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: white;"> Sesión
- </button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarSesionCiudadana()" style="font-size: 0.8rem; background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: white;">Cerrar Sesión</button>
  </div>
  </div>
  </header>
@@ -172,15 +169,14 @@
  <!-- Alerta si no está autenticado -->
  <div id="alertaSesionRequerida" class="auth-alert-box">
  <div>
- <strong style="color: #92400e;"> Autenticación Requerida:</strong>
- <span style="color: #78350f; font-size: 0.9rem;"> Para iniciar un borrador oficial y vincular sus locales, debe iniciar sesión con su DNI o RUC.</span>
+ <strong style="color: #92400e;">Autenticación Requerida:</strong>
+ <span style="color: #78350f; font-size: 0.9rem;">Para iniciar un borrador oficial y vincular sus locales, inicie sesión con su DNI o RUC.</span>
  </div>
  <div style="display: flex; gap: 0.5rem;">
  <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalLoginCiudadano()" style="background: #d97706; border-color: #b45309;">
- Iniciar Sesión Ahora
+ Iniciar Sesión
  </button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalRegistroCuenta()">me
- </button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalRegistroCuenta()">Registrarme</button>
  </div>
  </div>
 
@@ -209,9 +205,9 @@
  <div class="wizard-progress-fill" id="wizProgressFill" style="width: 25%;"></div>
  </div>
 
- <!-- ── PANEL 1: Datos del Titular y Solicitud ── -->
+ <!-- PANEL 1: Datos del Titular y Solicitud -->
  <div class="wizard-panel active" id="wizPanel1">
- <p class="section-title"> Paso 1 de 4 — Identidad del Administrado y Modalidad de Trámite</p>
+ <p class="section-title">Paso 1 de 4: Identidad del Administrado y Modalidad de Trámite</p>
  
  <div class="form-grid">
  <div class="form-group">
@@ -257,23 +253,23 @@
  <div class="wizard-nav">
  <span class="wizard-nav-indicator">Paso 1 de 4</span>
  <button class="btn btn-primary" onclick="irPaso(2)" id="btnSiguiente1">
- Siguiente: Establecimiento y Ubicación →
+ Siguiente: Establecimiento y Ubicación
  </button>
  </div>
  </div>
 
- <!-- ── PANEL 2: Establecimiento Comercial y Geolocalización (Leaflet) ── -->
+ <!-- PANEL 2: Establecimiento Comercial y Geolocalización (Leaflet) -->
  <div class="wizard-panel" id="wizPanel2">
- <p class="section-title"> Paso 2 de 4 — Datos del Establecimiento Comercial y Geolocalización Oficial</p>
+ <p class="section-title">Paso 2 de 4: Datos del Establecimiento Comercial y Ubicación Geográfica</p>
  
  <!-- Selector de locales previos vs nuevo -->
  <div style="background: #f1f5f9; padding: 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
  <label style="font-weight: 700; font-size: 0.9rem; color: #1e293b; display: block; margin-bottom: 0.5rem;">
- Origen del Establecimiento Comercial:
+ Selección de Establecimiento Comercial:
  </label>
  <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
  <select id="selEstablecimientoExistente" onchange="alCambiarEstablecimientoExistente()" style="flex: 1; min-width: 260px; padding: 0.45rem 0.75rem;">
- <option value="NUEVO"> un nuevo establecimiento comercial</option>
+ <option value="NUEVO">Registrar un nuevo establecimiento comercial</option>
  </select>
  <button type="button" class="btn btn-secondary btn-sm" onclick="cargarEstablecimientosDeCuenta()">
  Recargar Locales
@@ -284,7 +280,7 @@
  <div class="form-grid">
  <div class="form-group">
  <label for="nombreComercial">Nombre Comercial del Negocio *</label>
- <input type="text" id="nombreComercial" placeholder="Ej: Farmacia San Juan Bautista V2">
+ <input type="text" id="nombreComercial" placeholder="Ej: Farmacia San Juan Bautista">
  </div>
 
  <div class="form-group">
@@ -309,7 +305,7 @@
  <div class="form-group">
  <label for="areaMetrosCuadrados">Área Total en Metros Cuadrados (m²) *</label>
  <input type="number" id="areaMetrosCuadrados" min="1" step="0.01" value="85.50" oninput="alCambiarArea()" placeholder="Ej: 85.50">
- <span class="hint" id="hintNivelRiesgoEstimado"> Riesgo Bajo / Medio estimado (Inspección posterior)</span>
+ <span class="hint" id="hintNivelRiesgoEstimado">Riesgo Bajo / Medio estimado (Inspección posterior)</span>
  </div>
 
  <div class="form-group">
@@ -343,22 +339,22 @@
  </div>
  <input type="hidden" id="geoLatitud" value="-13.16315">
  <input type="hidden" id="geoLongitud" value="-74.22389">
- <span class="hint" style="font-size: 0.78rem;">ℹ Ubicación declarada para verificación en campo por inspectores municipales.</span>
+ <span class="hint" style="font-size: 0.78rem;">Ubicación declarada para verificación en campo por inspectores municipales.</span>
  </div>
  </div>
 
  <div class="wizard-nav" style="margin-top: 1.5rem;">
- <button class="btn btn-secondary" onclick="irPaso(1)">← Anterior</button>
+ <button class="btn btn-secondary" onclick="irPaso(1)">Anterior</button>
  <span class="wizard-nav-indicator">Paso 2 de 4</span>
  <button class="btn btn-primary" onclick="irPaso(3)" id="btnSiguiente2">
- Siguiente: Documentación y Requisitos →
+ Siguiente: Documentación y Requisitos
  </button>
  </div>
  </div>
 
- <!-- ── PANEL 3: Carga Documental Segura y Requisitos (M04 / M06) ── -->
+ <!-- PANEL 3: Carga Documental Segura y Requisitos -->
  <div class="wizard-panel" id="wizPanel3">
- <p class="section-title"> Paso 3 de 4 — Carga Digital de Requisitos y Formatos Oficiales</p>
+ <p class="section-title">Paso 3 de 4: Carga Digital de Requisitos y Formatos Oficiales</p>
 
  <!-- Banner de estado del borrador -->
  <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
@@ -390,13 +386,13 @@
  </span>
  </div>
 
- <!-- GRUPO A — DEFENSA CIVIL / ITSE (4 DOCUMENTOS) -->
+ <!-- GRUPO A - DEFENSA CIVIL / ITSE (4 DOCUMENTOS) -->
  <div class="grupo-documental grupo-itse">
  <div class="grupo-header">
  <div class="grupo-titulo-box">
  <div class="grupo-icono"></div>
  <div>
- <h4 class="grupo-titulo">Grupo A — Defensa Civil / ITSE</h4>
+ <h4 class="grupo-titulo">Grupo A: Defensa Civil / ITSE</h4>
  <p class="grupo-subtitulo">Inspección Técnica de Seguridad en Edificaciones conforme al D.S. N° 002-2018-PCM y R.J. N° 016-2018-CENEPRED/J</p>
  </div>
  </div>
@@ -409,9 +405,9 @@
  <div>
  <div class="card-formato-top">
  <span class="badge-version-doc" id="badgeVerItse1">v1.0 (2026)</span>
- <span class="badge-estado-doc pendiente" id="badgeEstadoItse1">⏳ Pendiente</span>
+ <span class="badge-estado-doc pendiente" id="badgeEstadoItse1">Pendiente</span>
  </div>
- <div class="card-formato-title">Anexo 1 ITSE — Solicitud ITSE / ECSE</div>
+ <div class="card-formato-title">Anexo 1 ITSE: Solicitud ITSE / ECSE</div>
  <div class="card-formato-desc">Solicitud oficial de inspección técnica previa, posterior o evaluación de espectáculos (ECSE).</div>
  <div class="card-formato-legal">Base: D.S. N° 002-2018-PCM / Art. 14</div>
  </div>
@@ -424,7 +420,7 @@
  Vista previa
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="descargarDocumentoGenerado('ITSE_ANEXO_1')" title="Descargar PDF">
- ⬇ PDF
+ Descargar PDF
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_1')" title="Imprimir formato">
  Imprimir
@@ -441,9 +437,9 @@
  <div>
  <div class="card-formato-top">
  <span class="badge-version-doc" id="badgeVerItse2">v1.0 (2026)</span>
- <span class="badge-estado-doc pendiente" id="badgeEstadoItse2">⏳ Pendiente</span>
+ <span class="badge-estado-doc pendiente" id="badgeEstadoItse2">Pendiente</span>
  </div>
- <div class="card-formato-title">Anexo 2 ITSE — Información Determinación de Riesgo</div>
+ <div class="card-formato-title">Anexo 2 ITSE: Información Determinación de Riesgo</div>
  <div class="card-formato-desc">Matriz de 8 categorías funcionales y factores adicionales para la determinación del nivel de riesgo.</div>
  <div class="card-formato-legal">Base: Manual ITSE CENEPRED</div>
  </div>
@@ -456,7 +452,7 @@
  Vista previa
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="descargarDocumentoGenerado('ITSE_ANEXO_2')" title="Descargar PDF">
- ⬇ PDF
+ Descargar PDF
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_2')" title="Imprimir formato">
  Imprimir
@@ -473,9 +469,9 @@
  <div>
  <div class="card-formato-top">
  <span class="badge-version-doc" id="badgeVerItse3">v1.0 (2026)</span>
- <span class="badge-estado-doc autogenerado" id="badgeEstadoItse3"> Preliminar</span>
+ <span class="badge-estado-doc autogenerado" id="badgeEstadoItse3">Preliminar</span>
  </div>
- <div class="card-formato-title">Anexo 3 ITSE — Reporte de Nivel de Riesgo</div>
+ <div class="card-formato-title">Anexo 3 ITSE: Reporte de Nivel de Riesgo</div>
  <div class="card-formato-desc">Reporte oficial con matriz de riesgo de incendio y colapso. Dictamen oficial reservado a Defensa Civil.</div>
  <div class="card-formato-legal">Base: Matriz CENEPRED / Huamanga</div>
  </div>
@@ -488,7 +484,7 @@
  Vista previa
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="descargarDocumentoGenerado('ITSE_ANEXO_3')" title="Descargar PDF">
- ⬇ PDF
+ Descargar PDF
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_3')" title="Imprimir formato">
  Imprimir
@@ -505,9 +501,9 @@
  <div>
  <div class="card-formato-top">
  <span class="badge-version-doc" id="badgeVerItse4">v1.0 (2026)</span>
- <span class="badge-estado-doc pendiente" id="badgeEstadoItse4">⏳ Pendiente</span>
+ <span class="badge-estado-doc pendiente" id="badgeEstadoItse4">Pendiente</span>
  </div>
- <div class="card-formato-title">Anexo 4 ITSE — Declaración Jurada de Seguridad</div>
+ <div class="card-formato-title">Anexo 4 ITSE: Declaración Jurada de Seguridad</div>
  <div class="card-formato-desc">Declaración jurada de 4 páginas de verificación de condiciones de seguridad en edificación (ITSE posterior).</div>
  <div class="card-formato-legal">Base: D.S. N° 002-2018-PCM / Huamanga</div>
  </div>
@@ -520,7 +516,7 @@
  Vista previa
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="descargarDocumentoGenerado('ITSE_ANEXO_4')" title="Descargar PDF">
- ⬇ PDF
+ Descargar PDF
  </button>
  <button type="button" class="card-formato-btn-sub" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_4')" title="Imprimir formato">
  Imprimir
@@ -534,13 +530,13 @@
  </div>
  </div>
 
- <!-- GRUPO B — LICENCIA DE FUNCIONAMIENTO (1 DOCUMENTO) -->
+ <!-- GRUPO B - LICENCIA DE FUNCIONAMIENTO (1 DOCUMENTO) -->
  <div class="grupo-documental grupo-licencia">
  <div class="grupo-header">
  <div class="grupo-titulo-box">
  <div class="grupo-icono"></div>
  <div>
- <h4 class="grupo-titulo">Grupo B — Licencia de Funcionamiento</h4>
+ <h4 class="grupo-titulo">Grupo B: Licencia de Funcionamiento</h4>
  <p class="grupo-subtitulo">Gerencia de Licencias y Autorizaciones conforme a la Ley Marco N° 28976 y TUO D.S. N° 046-2017-PCM</p>
  </div>
  </div>
@@ -548,28 +544,24 @@
  </div>
 
  <div class="formatos-grid" style="grid-template-columns: minmax(320px, 600px);">
- <!-- Tarjeta 5: Anexo N.º 1 Licencia -->
+ <!-- Tarjeta 5: Anexo N° 1 Licencia -->
  <div class="card-formato" style="border-left: 4px solid var(--primary);">
  <div>
  <div class="card-formato-top">
  <span class="badge-version-doc" id="badgeVerLicencia1">Versión 03 (Ley N° 28976)</span>
- <span class="badge-estado-doc pendiente" id="badgeEstadoLicencia1">⏳ Pendiente</span>
+ <span class="badge-estado-doc pendiente" id="badgeEstadoLicencia1">Pendiente</span>
  </div>
- <div class="card-formato-title">Anexo N.º 1 — Declaración Jurada para Licencia de Funcionamiento</div>
+ <div class="card-formato-title">Anexo N° 1: Declaración Jurada para Licencia de Funcionamiento</div>
  <div class="card-formato-desc">Formato oficial normativo de 6 secciones con datos del solicitante, establecimiento, actividades comerciales y campos reservados para la administración municipal.</div>
  <div class="card-formato-legal">Base: Ley N° 28976 / D.S. N° 046-2017-PCM / D.S. N° 163-2020-PCM</div>
  </div>
  <div class="card-formato-actions">
- <button type="button" class="card-formato-btn-primary" onclick="previsualizarDocumento('LICENCIA_ANEXO_1')"> previa del documento oficial →
- </button>
- <div class="card-formato-btn-row">
- <button type="button" class="card-formato-btn-sub" onclick="descargarDocumentoGenerado('LICENCIA_ANEXO_1')" title="Descargar PDF"> PDF Oficial
- </button>
- <button type="button" class="card-formato-btn-sub" onclick="imprimirDocumentoDirecto('LICENCIA_ANEXO_1')" title="Imprimir formato">
- </button>
+ <button type="button" class="card-formato-btn-primary" onclick="previsualizarDocumento('LICENCIA_ANEXO_1')">Vista previa del documento oficial</button>
+ <div class="card-formato-btn-row" style="grid-template-columns: 1fr 1fr;">
+ <button type="button" class="card-formato-btn-sub" onclick="descargarDocumentoGenerado('LICENCIA_ANEXO_1')" title="Descargar PDF">Descargar PDF Oficial</button>
+ <button type="button" class="card-formato-btn-sub" onclick="imprimirDocumentoDirecto('LICENCIA_ANEXO_1')" title="Imprimir formato">Imprimir</button>
  </div>
- <div class="card-formato-link-blanco" onclick="descargarPlantillaEnBlanco('LICENCIA_ANEXO_1')"> plantilla oficial en blanco (PDF)
- </div>
+ <div class="card-formato-link-blanco" onclick="descargarPlantillaEnBlanco('LICENCIA_ANEXO_1')">Descargar plantilla oficial en blanco (PDF)</div>
  </div>
  </div>
  </div>
@@ -579,7 +571,7 @@
  <!-- Zona de Carga Drag & Drop -->
  <div style="margin-top: 1.5rem;">
  <label style="font-weight: 700; font-size: 0.9rem; color: #1e293b; display: block; margin-bottom: 0.5rem;">
- 2. Adjuntar Documentos Digitalizados al Trámite (PDF, JPG, PNG — Máx 10 MB):
+ 2. Adjuntar Documentos Digitalizados al Trámite (PDF, JPG, PNG - Máx. 10 MB):
  </label>
  
  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; align-items: start; margin-bottom: 1rem;">
@@ -637,17 +629,17 @@
  </div>
 
  <div class="wizard-nav" style="margin-top: 1.5rem;">
- <button class="btn btn-secondary" onclick="irPaso(2)">← Anterior</button>
+ <button class="btn btn-secondary" onclick="irPaso(2)">Anterior</button>
  <span class="wizard-nav-indicator">Paso 3 de 4</span>
  <button class="btn btn-primary" onclick="irPaso(4)" id="btnSiguiente3">
- Siguiente: Revisión y Presentación →
+ Siguiente: Revisión y Presentación
  </button>
  </div>
  </div>
 
- <!-- ── PANEL 4: Revisión, Declaración Jurada y Presentación Formal (M06) ── -->
+ <!-- PANEL 4: Revisión, Declaración Jurada y Presentación Formal -->
  <div class="wizard-panel" id="wizPanel4">
- <p class="section-title"> Paso 4 de 4 — Revisión General, Declaración Jurada y Envío Formal</p>
+ <p class="section-title">Paso 4 de 4: Revisión General, Declaración Jurada y Envío Formal</p>
 
  <!-- Resumen de datos -->
  <div id="resumenDatos" class="resumen-grid">
@@ -684,15 +676,15 @@
  <div id="bannerExito" style="display: none;">
  <div class="success-banner">
  <span class="success-icon"></span>
- <h3>¡Expediente Registrado con Éxito!</h3>
- <p style="color: #047857; font-size: 0.95rem;">Su solicitud ha sido ingresada formally a la Mesa de Partes Virtual de la Municipalidad de Huamanga.</p>
+ <h3>Expediente Registrado Correctamente</h3>
+ <p style="color: #047857; font-size: 0.95rem;">Su solicitud ha sido ingresada formalmente a la Mesa de Partes Virtual de la Municipalidad Provincial de Huamanga.</p>
  <div class="numero-tramite" id="txtNumeroTramiteGenerado">EXP-2026-XXXXX</div>
  <p style="color: #065f46; font-size: 0.85rem;">Plazo máximo de resolución legal: <strong>15 días hábiles</strong> (Ley Marco N° 28976)</p>
  </div>
 
  <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
  <button type="button" class="btn btn-primary" onclick="irASeguimientoDesdeExito()">
- Consultar Estado en Seguimiento en Línea →
+ Consultar Estado en Seguimiento en Línea
  </button>
  <button type="button" class="btn btn-secondary" onclick="iniciarNuevoTramite()">
  Iniciar Nuevo Trámite
@@ -701,8 +693,8 @@
  </div>
 
  <div class="wizard-nav" id="wizNavPaso4">
- <button class="btn btn-secondary" onclick="irPaso(3)">← Anterior</button>
- <span class="wizard-nav-indicator">Paso 4 de 4 — Envío formal</span>
+ <button class="btn btn-secondary" onclick="irPaso(3)">Anterior</button>
+ <span class="wizard-nav-indicator">Paso 4 de 4: Envío formal</span>
  <span></span>
  </div>
  </div>
@@ -723,7 +715,7 @@
  </div>
 
  <div style="margin-bottom: 2rem;">
- <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 0.75rem;"> Borradores en Edición (No presentados)</h3>
+ <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 0.75rem;">Borradores en Edición (No presentados)</h3>
  <div class="table-responsive">
  <table class="data-table">
  <thead>
@@ -743,7 +735,7 @@
  </div>
 
  <div>
- <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 0.75rem;"> Mis Establecimientos Registrados</h3>
+ <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 0.75rem;">Mis Establecimientos Registrados</h3>
  <div class="table-responsive">
  <table class="data-table">
  <thead>
@@ -770,13 +762,14 @@
  <div class="card-header">
  <div>
  <h2 class="card-title">Consulta y Seguimiento de Trámite en Línea</h2>
- <p class="hint">Ingrese su número de expediente para conocer el estado y días restantes de su trámite.</p>
+ <p class="hint">Ingrese el número de expediente y los 4 últimos dígitos del DNI o RUC del titular para consultar el estado del trámite.</p>
  </div>
  </div>
 
- <div style="display: flex; gap: 1rem; margin-bottom: 2rem; max-width: 600px;">
- <input type="text" id="inputBuscarTramite" placeholder="Ej: EXP-2026-00001" style="flex: 1;" value="EXP-2026-00001">
- <button class="btn btn-primary" onclick="consultarTramite()"> Estado</button>
+ <div style="display: flex; gap: 0.75rem; margin-bottom: 2rem; max-width: 720px; flex-wrap: wrap;">
+ <input type="text" id="inputBuscarTramite" placeholder="N° Expediente (Ej: EXP-2026-00001)" style="flex: 2; min-width: 200px;" value="EXP-2026-00001">
+ <input type="text" id="inputBuscarDocDigitos" maxlength="4" placeholder="4 últimos dígitos DNI/RUC" style="flex: 1; min-width: 150px;" value="7891" title="Últimos 4 dígitos del documento de identidad del titular">
+ <button class="btn btn-primary" onclick="consultarTramite()">Consultar Estado</button>
  </div>
 
  <div id="resultadoConsulta" style="display: none;">
@@ -840,7 +833,7 @@
  <div id="boxLicenciaAprobada" style="display: none; background: #ecfdf5; border: 2px solid #059669; border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
  <img id="imgQrLicencia" src="" alt="QR Licencia" width="130" height="130" style="background: white; padding: 6px; border-radius: 8px; border: 1px solid var(--border);" />
  <div style="flex: 1;">
- <span class="badge badge-aprobado" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">¡TRÁMITE APROBADO CON ÉXITO!</span>
+ <span class="badge badge-aprobado" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">TRÁMITE APROBADO</span>
  <h3 style="color: #065f46; font-size: 1.25rem; margin: 0.5rem 0 0.25rem;">Licencia de Funcionamiento Definitiva Emitida</h3>
  <p style="color: #047857; font-weight: 700; font-size: 1.1rem;" id="txtCodigoLicencia">-</p>
  <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
@@ -849,10 +842,10 @@
  </div>
  </div>
 
- <!-- Ficha Especial de Expediente Observado (Fase 3 - Ley N° 27444 LPAG) -->
+ <!-- Ficha Especial de Expediente Observado (Ley N° 27444 LPAG) -->
  <div id="boxExpedienteObservado" style="display: none; background: #fffbeb; border: 2px solid #f59e0b; border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; flex-direction: column; gap: 1rem;">
  <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
- <span class="badge badge-observado" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;"> TRÁMITE CON OBSERVACIONES PENDIENTES</span>
+ <span class="badge badge-observado" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">TRÁMITE CON OBSERVACIONES PENDIENTES</span>
  <span style="font-size: 0.85rem; color: #b45309; font-weight: 600;">(Art. 136 Ley N° 27444 LPAG)</span>
  </div>
  <div>
@@ -861,7 +854,7 @@
  </div>
  <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
  <button type="button" class="btn btn-primary" onclick="abrirModalSubsanacionCiudadana()" style="background: #d97706; border-color: #d97706;">
- Subsanar Observaciones Online
+ Subsanar Observaciones en Línea
  </button>
  <span class="hint" style="color: #92400e;">Dispone de plazo legal para presentar su subsanación sin reiniciar el procedimiento.</span>
  </div>
@@ -879,7 +872,7 @@
  Descargar Licencia de Funcionamiento (PDF Oficial)
  </a>
  <a id="btnVerificarPublico" class="btn btn-secondary" target="_blank" style="display: none;">
- Verificar en Portal Público (RNF-20)
+ Verificar en Portal Público
  </a>
  </div>
 
@@ -943,8 +936,7 @@
 
  <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
  <button type="button" class="btn btn-secondary" onclick="mostrarPestana('registro')">Volver</button>
- <button type="submit" id="btnEnviarReclamacion" class="btn btn-primary" style="background: #991b1b; border-color: #7f1d1d;"> Reclamación Formal
- </button>
+ <button type="submit" id="btnEnviarReclamacion" class="btn btn-primary" style="background: #991b1b; border-color: #7f1d1d;">Registrar Reclamación Formal</button>
  </div>
  </form>
 
@@ -1106,14 +1098,14 @@
  </div>
 
  <!-- =========================================================================
- MODAL 1: ANEXO 1 ITSE — SOLICITUD DE INSPECCIÓN TÉCNICA (ITSE / ECSE)
+ MODAL 1: ANEXO 1 ITSE - SOLICITUD DE INSPECCIÓN TÉCNICA (ITSE / ECSE)
  ========================================================================= -->
  <div id="modalItseAnexo1" class="modal-formato-overlay">
  <div class="modal-formato-box" style="max-width: 950px;">
  <div class="modal-formato-header">
  <div>
- <h3> Anexo 1 ITSE — Solicitud de Inspección Técnica de Seguridad en Edificaciones</h3>
- <p>D.S. N° 002-2018-PCM / R.J. N° 016-2018-CENEPRED/J — Municipalidad Provincial de Huamanga</p>
+ <h3>Anexo 1 ITSE: Solicitud de Inspección Técnica de Seguridad en Edificaciones</h3>
+ <p>D.S. N° 002-2018-PCM / R.J. N° 016-2018-CENEPRED/J - Municipalidad Provincial de Huamanga</p>
  </div>
  <button type="button" onclick="cerrarModalItse('modalItseAnexo1')" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
  </div>
@@ -1256,7 +1248,7 @@
 
  <!-- Reserva para la Autoridad Municipal -->
  <div class="reserva-autoridad-aviso">
- <strong> RESERVADO A LA MUNICIPALIDAD PROVINCIAL DE HUAMANGA (DEFENSA CIVIL):</strong>
+ <strong>RESERVADO A LA MUNICIPALIDAD PROVINCIAL DE HUAMANGA (DEFENSA CIVIL):</strong>
  <p style="margin: 0.25rem 0 0 0; font-size: 0.75rem;">
  El registro de fecha y hora de recepción, número de expediente ITSE, programación de fecha de inspección y designación del inspector colegiado acreditado por CENEPRED son de competencia exclusiva del funcionario municipal.
  </p>
@@ -1266,23 +1258,23 @@
  <div class="modal-formato-footer">
  <button type="button" class="btn btn-secondary" onclick="cerrarModalItse('modalItseAnexo1')">Cerrar</button>
  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
- <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_1')"> Previa PDF</button>
- <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_1')"></button>
- <button type="button" class="btn btn-primary" onclick="guardarFormularioItse1(true)"> y Descargar PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_1')">Vista Previa PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_1')">Imprimir</button>
+ <button type="button" class="btn btn-primary" onclick="guardarFormularioItse1(true)">Guardar y Descargar PDF</button>
  </div>
  </div>
  </div>
  </div>
 
  <!-- =========================================================================
- MODAL 2: ANEXO 2 ITSE — INFORMACIÓN PARA DETERMINACIÓN DE RIESGO
+ MODAL 2: ANEXO 2 ITSE - INFORMACIÓN PARA DETERMINACIÓN DE RIESGO
  ========================================================================= -->
  <div id="modalItseAnexo2" class="modal-formato-overlay">
  <div class="modal-formato-box" style="max-width: 950px;">
  <div class="modal-formato-header">
  <div>
- <h3> Anexo 2 ITSE — Información para Determinación del Nivel de Riesgo</h3>
- <p>Matriz de 8 Categorías y Factores Adicionales — R.J. N° 016-2018-CENEPRED/J</p>
+ <h3>Anexo 2 ITSE: Información para Determinación del Nivel de Riesgo</h3>
+ <p>Matriz de 8 Categorías y Factores Adicionales - R.J. N° 016-2018-CENEPRED/J</p>
  </div>
  <button type="button" onclick="cerrarModalItse('modalItseAnexo2')" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
  </div>
@@ -1428,7 +1420,7 @@
  </div>
 
  <div class="reserva-autoridad-aviso">
- <strong> ADVERTENCIA NORMATIVA (D.S. N° 002-2018-PCM):</strong>
+ <strong>ADVERTENCIA NORMATIVA (D.S. N° 002-2018-PCM):</strong>
  <p style="margin: 0.25rem 0 0 0; font-size: 0.75rem;">
  La información consignada tiene carácter de Declaración Jurada. El funcionario municipal de Defensa Civil validará físicamente la concordancia de estos datos durante la diligencia de inspección.
  </p>
@@ -1438,23 +1430,23 @@
  <div class="modal-formato-footer">
  <button type="button" class="btn btn-secondary" onclick="cerrarModalItse('modalItseAnexo2')">Cerrar</button>
  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
- <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_2')"> Previa PDF</button>
- <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_2')"></button>
- <button type="button" class="btn btn-primary" onclick="guardarFormularioItse2(true)"> y Descargar PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_2')">Vista Previa PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_2')">Imprimir</button>
+ <button type="button" class="btn btn-primary" onclick="guardarFormularioItse2(true)">Guardar y Descargar PDF</button>
  </div>
  </div>
  </div>
  </div>
 
  <!-- =========================================================================
- MODAL 3: ANEXO 3 ITSE — REPORTE DE NIVEL DE RIESGO
+ MODAL 3: ANEXO 3 ITSE - REPORTE DE NIVEL DE RIESGO
  ========================================================================= -->
  <div id="modalItseAnexo3" class="modal-formato-overlay">
  <div class="modal-formato-box" style="max-width: 900px;">
  <div class="modal-formato-header">
  <div>
- <h3> Anexo 3 ITSE — Reporte del Nivel de Riesgo del Establecimiento</h3>
- <p>Matriz de Riesgo de Incendio y Colapso Estructural — D.S. N° 002-2018-PCM</p>
+ <h3>Anexo 3 ITSE: Reporte del Nivel de Riesgo del Establecimiento</h3>
+ <p>Matriz de Riesgo de Incendio y Colapso Estructural - D.S. N° 002-2018-PCM</p>
  </div>
  <button type="button" onclick="cerrarModalItse('modalItseAnexo3')" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
  </div>
@@ -1463,7 +1455,7 @@
  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
  <!-- Matriz Incendio -->
  <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; background: #ffffff;">
- <h4 style="color: #b91c1c; margin: 0 0 0.5rem 0; font-size: 0.95rem;"> 1. Riesgo de Incendio</h4>
+ <h4 style="color: #b91c1c; margin: 0 0 0.5rem 0; font-size: 0.95rem;">1. Riesgo de Incendio</h4>
  <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 0.75rem;">Evaluación de carga combustible, fuentes de ignición e instalaciones.</p>
  <div style="display: flex; justify-content: space-between; align-items: center; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.75rem;">
  <span style="font-size: 0.85rem; font-weight: 600; color: #991b1b;">Nivel de Riesgo de Incendio:</span>
@@ -1473,7 +1465,7 @@
 
  <!-- Matriz Colapso -->
  <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; background: #ffffff;">
- <h4 style="color: #0369a1; margin: 0 0 0.5rem 0; font-size: 0.95rem;"> 2. Riesgo de Colapso Estructural</h4>
+ <h4 style="color: #0369a1; margin: 0 0 0.5rem 0; font-size: 0.95rem;">2. Riesgo de Colapso Estructural</h4>
  <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 0.75rem;">Evaluación de antigüedad, material noble/adobe, mantenimiento y altura.</p>
  <div style="display: flex; justify-content: space-between; align-items: center; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px; padding: 0.75rem;">
  <span style="font-size: 0.85rem; font-weight: 600; color: #0369a1;">Nivel de Riesgo de Colapso:</span>
@@ -1542,23 +1534,23 @@
  <div class="modal-formato-footer">
  <button type="button" class="btn btn-secondary" onclick="cerrarModalItse('modalItseAnexo3')">Cerrar</button>
  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
- <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_3')"> Previa PDF</button>
- <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_3')"></button>
- <button type="button" class="btn btn-primary" onclick="descargarDocumentoGenerado('ITSE_ANEXO_3')">⬇ Descargar Reporte PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_3')">Vista Previa PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_3')">Imprimir</button>
+ <button type="button" class="btn btn-primary" onclick="descargarDocumentoGenerado('ITSE_ANEXO_3')">Descargar Reporte PDF</button>
  </div>
  </div>
  </div>
  </div>
 
  <!-- =========================================================================
- MODAL 4: ANEXO 4 ITSE — DECLARACIÓN JURADA DE CONDICIONES DE SEGURIDAD
+ MODAL 4: ANEXO 4 ITSE - DECLARACIÓN JURADA DE CONDICIONES DE SEGURIDAD
  ========================================================================= -->
  <div id="modalItseAnexo4" class="modal-formato-overlay">
  <div class="modal-formato-box" style="max-width: 950px;">
  <div class="modal-formato-header">
  <div>
- <h3> Anexo 4 ITSE — Declaración Jurada de Cumplimiento de Condiciones de Seguridad</h3>
- <p>Formato de 4 Páginas para ITSE Posterior — D.S. N° 002-2018-PCM / R.J. N° 016-2018-CENEPRED/J</p>
+ <h3>Anexo 4 ITSE: Declaración Jurada de Cumplimiento de Condiciones de Seguridad</h3>
+ <p>Formato de 4 Páginas para ITSE Posterior - D.S. N° 002-2018-PCM / R.J. N° 016-2018-CENEPRED/J</p>
  </div>
  <button type="button" onclick="cerrarModalItse('modalItseAnexo4')" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
  </div>
@@ -1665,11 +1657,11 @@
 
  </div>
  <div class="modal-formato-footer">
- <button type="button" class="btn btn-secondary" onclick="cerrarModalItse('modalItse4')">Cerrar</button>
+ <button type="button" class="btn btn-secondary" onclick="cerrarModalItse('modalItseAnexo4')">Cerrar</button>
  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
- <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_4')"> Previa PDF</button>
- <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_4')"></button>
- <button type="button" class="btn btn-primary" onclick="guardarFormularioItse4(true)"> Declaración y Descargar PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="previsualizarDocumento('ITSE_ANEXO_4')">Vista Previa PDF</button>
+ <button type="button" class="btn btn-secondary" onclick="imprimirDocumentoDirecto('ITSE_ANEXO_4')">Imprimir</button>
+ <button type="button" class="btn btn-primary" onclick="guardarFormularioItse4(true)">Guardar Declaración y Descargar PDF</button>
  </div>
  </div>
  </div>
@@ -1682,8 +1674,8 @@
  <div class="modal-formato-box" style="max-width: 980px; height: 92vh;">
  <div class="modal-formato-header">
  <div>
- <h3 id="lblPreviewTitulo"> Previa del Formato Oficial PDF</h3>
- <p id="lblPreviewSubtitulo">Municipalidad Provincial de Huamanga — Visualización fiel antes de imprimir o descargar</p>
+ <h3 id="lblPreviewTitulo">Vista Previa del Formato Oficial PDF</h3>
+ <p id="lblPreviewSubtitulo">Municipalidad Provincial de Huamanga - Visualización previa antes de imprimir o descargar</p>
  </div>
  <button type="button" onclick="cerrarModalPreviewPdf()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
  </div>
@@ -1693,8 +1685,8 @@
  <div class="modal-formato-footer">
  <button type="button" class="btn btn-secondary" onclick="cerrarModalPreviewPdf()">Cerrar Vista Previa</button>
  <div style="display: flex; gap: 0.5rem;">
- <button type="button" class="btn btn-secondary" onclick="imprimirIframePreview()"></button>
- <a id="btnDescargarPreviewActual" class="btn btn-primary" target="_blank" download="documento-oficial.pdf">⬇ Descargar PDF Oficial</a>
+ <button type="button" class="btn btn-secondary" onclick="imprimirIframePreview()">Imprimir</button>
+ <a id="btnDescargarPreviewActual" class="btn btn-primary" target="_blank" download="documento-oficial.pdf">Descargar PDF Oficial</a>
  </div>
  </div>
  </div>
@@ -1703,7 +1695,7 @@
  </main>
 
  <footer class="app-footer">
- <p>Municipalidad Provincial de Huamanga — Portal de Trámites Digitales</p>
+ <p>Municipalidad Provincial de Huamanga - Portal de Trámites Digitales</p>
  <p style="font-size: 0.75rem; margin-top: 0.25rem;">
  Gerencia de Licencias y Autorizaciones | Ley N° 28976 / TUO D.S. N° 046-2017-PCM |
  <a href="javascript:void(0)" onclick="mostrarPestana('reclamaciones')" style="color: #93c5fd; text-decoration: underline; margin-left: 0.5rem;">Libro de Reclamaciones Virtual (D.S. N° 042-2011-PCM)</a>

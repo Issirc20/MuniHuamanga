@@ -114,7 +114,6 @@ class AnexosItseGeneracionTest {
                 .fechaCreacion(LocalDateTime.now())
                 .fechaActualizacion(LocalDateTime.now())
                 .estado(EstadoBorrador.EN_EDICION)
-                .version(1L)
                 .modalidadTramite(ModalidadTramite.LICENCIA_INDETERMINADA)
                 .nombreComercialDeclarado("Farmacia Santa Rosa - Sucursal 1")
                 .giroNegocioDeclarado("Venta de productos farmaceuticos y de tocador")

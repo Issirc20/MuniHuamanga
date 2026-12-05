@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>Verificación Oficial de Licencia de Funcionamiento — Municipalidad Provincial de Huamanga</title>
+  <title>Verificación de Licencia de Funcionamiento | Municipalidad Provincial de Huamanga</title>
   <link rel="stylesheet" href="css/styles.css">
-  <!-- Leaflet Map CSS para consulta de inspectores -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <style>
     :root {
@@ -296,47 +295,42 @@
         <p>Servicio Oficial de Verificación de Licencias de Funcionamiento</p>
       </div>
     </div>
-    <div>
-      <a href="index.html" class="btn btn-secondary">← Inicio</a>
-    </div>
+    <nav class="app-nav">
+      <a href="index.html">Inicio</a>
+      <a href="portal-ciudadano.html">Portal Ciudadano</a>
+      <a href="verificar-licencia.html" class="active">Verificar Licencia</a>
+    </nav>
   </header>
 
   <main class="verify-container">
 
-    <!-- Selector de Perfil: Ciudadano vs Inspector -->
     <div class="mode-switch-box">
       <button class="mode-switch-btn active" id="tabPublico">Consulta Pública Ciudadana</button>
       <button class="mode-switch-btn" id="tabInspector">Acceso Inspector Municipal</button>
     </div>
 
-    <!-- Barra de búsqueda por Token QR o Código -->
     <div class="search-bar-box">
-      <input type="text" id="inputCodigo" placeholder="Ingrese o escanee el token QR de la licencia" autofocus />
+      <input type="text" id="inputCodigo" placeholder="Ingrese o escanee el código de verificación QR de la licencia" autofocus />
       <button id="btnConsultar">Verificar Autenticidad</button>
     </div>
 
     <div id="inspectorAuthAlert" class="alert-banner alert-warning" style="display: none;">
-      <span><strong>Acceso Exclusivo:</strong> Se requiere iniciar sesión con credencial de inspector autorizado para consultar coordenadas oficiales y mapa de geolocalización.</span>
+      <span><strong>Acceso Exclusivo:</strong> Se requiere iniciar sesión con credencial de inspector municipal para consultar las coordenadas y el mapa de geolocalización.</span>
     </div>
 
-    <!-- Animación de carga -->
     <div id="loadingBox" style="display: none; text-align: center; padding: 2.5rem;">
-      <p style="font-size: 1.1rem; color: #475569; font-weight: 600;">Consultando el padrón municipal en tiempo real...</p>
+      <p style="font-size: 1.1rem; color: #475569; font-weight: 600;">Consultando el padrón municipal...</p>
     </div>
 
-    <!-- Contenedor dinámico de resultados -->
-    <div id="resultadoBox" style="display: none;">
-      <!-- Se inyecta por verificar-licencia.js -->
-    </div>
+    <div id="resultadoBox" style="display: none;"></div>
 
   </main>
 
   <footer class="app-footer">
-    <p>© 2026 Municipalidad Provincial de Huamanga — Subgerencia de Comercio, Licencias y Control Sanitario.</p>
-    <p>Portal de Consulta Pública de Solo Lectura — Ley N° 28976 / TUO D.S. N° 046-2017-PCM / Ley N° 29733.</p>
+    <p>Municipalidad Provincial de Huamanga - Subgerencia de Comercio, Licencias y Control Sanitario</p>
+    <p style="font-size: 0.75rem; margin-top: 0.25rem;">Portal de Consulta Pública | Ley N° 28976, D.S. N° 046-2017-PCM y Ley N° 29733</p>
   </footer>
 
-  <!-- Leaflet Map JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/verificar-licencia.js"></script>
 </body>

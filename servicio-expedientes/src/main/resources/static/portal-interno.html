@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Sistema Interno — Gerencia de Licencias | MuniHuamanga</title>
+ <title>Sistema Interno: Gerencia de Licencias | MuniHuamanga</title>
  <link rel="stylesheet" href="css/styles.css">
  <style>
  .kpi-row {
@@ -34,7 +34,7 @@
  <div class="shield-icon"><img src="img/escudo-huamanga.png" alt="Escudo de Huamanga"></div>
  <div>
  <h1>MUNICIPALIDAD PROVINCIAL DE HUAMANGA</h1>
- <p>Sistema Interno — Gerencia de Desarrollo Económico y Licencias</p>
+ <p>Sistema Interno de la Gerencia de Desarrollo Económico y Licencias</p>
  </div>
  </div>
  <nav class="app-nav">
@@ -163,7 +163,7 @@
  <div>
  <div class="kpi-label">En Alerta de Plazo (15 días)</div>
  <div class="kpi-value" id="kpiAlertas" style="color: var(--danger);">0</div>
- <span class="hint">Quedan ≤ 3 días hábiles</span>
+ <span class="hint">Quedan 3 días hábiles o menos</span>
  </div>
  </div>
  </div>
@@ -173,7 +173,7 @@
  <div class="card-header">
  <div>
  <h2 class="card-title">Bandeja de Trámites de Licencia de Funcionamiento</h2>
- <p class="hint">Control de plazos legales (15 días hábiles) y máquina de 10 estados oficiales según Ley N° 28976 y ERS 3.1.</p>
+ <p class="hint">Control de plazos legales (15 días hábiles) y flujo de tramitación conforme al TUO de la Ley N° 28976.</p>
  </div>
  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
  <select id="filtroEstado" onchange="cargarExpedientes()" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
@@ -192,6 +192,7 @@
  Ver en Alerta
  </button>
  <button class="btn btn-primary btn-sm" onclick="cargarExpedientes()">
+ Actualizar
  </button>
  </div>
  </div>
@@ -233,10 +234,10 @@
  <div class="form-group" style="margin-bottom: 1rem;">
  <label for="selectNivelRiesgo">Nivel de Riesgo Determinado *</label>
  <select id="selectNivelRiesgo">
- <option value="BAJO">BAJO (Tasa S/. 154.50 — ITSE Posterior)</option>
- <option value="MEDIO" selected>MEDIO (Tasa S/. 218.00 — ITSE Posterior)</option>
- <option value="ALTO">ALTO (Tasa S/. 345.20 — ITSE Previa)</option>
- <option value="MUY_ALTO">MUY ALTO (Tasa S/. 480.00 — ITSE Previa)</option>
+ <option value="BAJO">BAJO (Tasa S/. 154.50 | ITSE Posterior)</option>
+ <option value="MEDIO" selected>MEDIO (Tasa S/. 218.00 | ITSE Posterior)</option>
+ <option value="ALTO">ALTO (Tasa S/. 345.20 | ITSE Previa)</option>
+ <option value="MUY_ALTO">MUY ALTO (Tasa S/. 480.00 | ITSE Previa)</option>
  </select>
  </div>
  <div class="form-group" style="margin-bottom: 1rem;">
@@ -258,7 +259,7 @@
  <div id="modalPago" class="modal-backdrop" style="display: none;">
  <div class="modal-content">
  <div class="modal-header">
- <h3 class="card-title">Validación de Pago de Tasa — SAT Huamanga</h3>
+ <h3 class="card-title">Validación de Pago de Tasa SAT Huamanga</h3>
  <button class="modal-close" onclick="cerrarModal('modalPago')">&times;</button>
  </div>
  <input type="hidden" id="pagoExpedienteId">
@@ -300,7 +301,7 @@
  <div id="modalObservacion" class="modal-backdrop" style="display: none;">
  <div class="modal-content">
  <div class="modal-header">
- <h3 class="card-title" style="color: #d97706;"> Formular Observaciones Técnicas / Legales (LPAG)</h3>
+ <h3 class="card-title" style="color: #d97706;">Formular Observaciones Técnicas y Legales (LPAG)</h3>
  <button class="modal-close" onclick="cerrarModal('modalObservacion')">&times;</button>
  </div>
  <input type="hidden" id="observacionExpedienteId">
@@ -322,7 +323,7 @@
  <div id="modalSubsanacion" class="modal-backdrop" style="display: none;">
  <div class="modal-content">
  <div class="modal-header">
- <h3 class="card-title" style="color: var(--primary);"> Subsanación de Observaciones</h3>
+ <h3 class="card-title" style="color: var(--primary);">Subsanación de Observaciones</h3>
  <button class="modal-close" onclick="cerrarModal('modalSubsanacion')">&times;</button>
  </div>
  <input type="hidden" id="subsanacionExpedienteId">
@@ -360,12 +361,12 @@
  </div>
  </div>
 
- <!-- Modal Tarifario TUPA Municipal (Fase 04 Sprint 4-D) -->
+ <!-- Modal Tarifario TUPA Municipal -->
  <div id="modalTupa" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 900px; text-align: left;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Tarifario TUPA Oficial — Tasas Administrativas e ITSE</h3>
+ <h3 class="card-title">Tarifario TUPA Oficial: Tasas Administrativas e ITSE</h3>
  <p class="hint" style="margin: 0.25rem 0 0 0;">Configuración de derechos de trámite e inspección técnica según Ley N° 28976 y Ordenanzas Provinciales.</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalTupa')">&times;</button>
@@ -392,7 +393,7 @@
  </div>
 
  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border, #e2e8f0); padding-top: 1rem;">
- <span class="hint" id="hintRolTupa">ℹ La edición de tasas está reservada para el rol <strong>ADMINISTRADOR</strong>.</span>
+ <span class="hint" id="hintRolTupa">La edición de tasas está reservada para el rol <strong>ADMINISTRADOR</strong>.</span>
  <button class="btn btn-secondary" onclick="cerrarModal('modalTupa')">Cerrar</button>
  </div>
  </div>
@@ -402,7 +403,7 @@
  <div id="modalEditarTarifa" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 480px; text-align: left;">
  <div class="modal-header">
- <h3 class="card-title"> Modificar Tarifa TUPA</h3>
+ <h3 class="card-title">Modificar Tarifa TUPA</h3>
  <button class="modal-close" onclick="cerrarModal('modalEditarTarifa')">&times;</button>
  </div>
  <input type="hidden" id="editTarifaId">
@@ -445,12 +446,12 @@
  </div>
  </div>
 
- <!-- Modal Bandeja Pagos SAT (M05 - I06) -->
+ <!-- Modal Bandeja Pagos SAT -->
  <div id="modalBandejaPagos" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 950px; text-align: left;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Bandeja de Pagos SAT — Revisión y Validación Manual</h3>
+ <h3 class="card-title">Bandeja de Pagos SAT: Revisión y Validación Manual</h3>
  <p class="hint" style="margin: 0.25rem 0 0 0;">Cotejo y validación de comprobantes según tasas oficiales TUPA (Ordenanza N° 018-2024-MPH).</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalBandejaPagos')">&times;</button>
@@ -466,7 +467,7 @@
  <option value="OBSERVADO">Observado</option>
  <option value="RECHAZADO">Rechazado</option>
  </select>
- <button class="btn btn-primary btn-sm" onclick="cargarBandejaPagos()"></button>
+ <button class="btn btn-primary btn-sm" onclick="cargarBandejaPagos()">Actualizar</button>
  </div>
 
  <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
@@ -494,11 +495,11 @@
  </div>
  </div>
 
- <!-- Modal Acción Validar Pago Manual (M05) -->
+ <!-- Modal Acción Validar Pago Manual -->
  <div id="modalValidarPagoAction" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 500px; text-align: left;">
  <div class="modal-header">
- <h3 class="card-title"> Validar Pago Manualmente</h3>
+ <h3 class="card-title">Validar Pago Manualmente</h3>
  <button class="modal-close" onclick="cerrarModal('modalValidarPagoAction')">&times;</button>
  </div>
  <input type="hidden" id="actionPagoId">
@@ -525,12 +526,12 @@
  </div>
  </div>
 
- <!-- Modal Evaluación de Zonificación (M07 - I06) -->
+ <!-- Modal Evaluación de Zonificación -->
  <div id="modalZonificacionI06" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 650px; text-align: left;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Evaluación Técnica de Zonificación y Compatibilidad de Uso</h3>
+ <h3 class="card-title">Evaluación Técnica de Zonificación y Compatibilidad de Uso</h3>
  <p class="hint" style="margin: 0.25rem 0 0 0;">Dictamen administrativo conforme al Plan de Desarrollo Urbano (PDU).</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalZonificacionI06')">&times;</button>
@@ -563,11 +564,11 @@
  </div>
  </div>
 
- <!-- Modal Bandeja Unificada de Evaluación (I07 - M08) -->
+ <!-- Modal Bandeja Unificada de Evaluación -->
  <div id="modalBandejaEvaluacionI07" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 1050px; width: 95%;">
  <div class="modal-header">
- <h3 class="card-title"> Bandeja Unificada de Evaluación Administrativa (M08)</h3>
+ <h3 class="card-title">Bandeja Unificada de Evaluación Administrativa</h3>
  <button class="modal-close" onclick="cerrarModal('modalBandejaEvaluacionI07')">&times;</button>
  </div>
  <p class="hint" style="margin-bottom: 1rem;">
@@ -630,11 +631,11 @@
  </div>
  </div>
 
- <!-- Modal Checklist Administrativo Integral (I07) -->
+ <!-- Modal Checklist Administrativo Integral -->
  <div id="modalChecklistIntegralI07" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 850px; width: 90%;">
  <div class="modal-header">
- <h3 class="card-title"> Checklist Administrativo Integral de Cumplimiento</h3>
+ <h3 class="card-title">Checklist Administrativo Integral de Cumplimiento</h3>
  <button class="modal-close" onclick="cerrarModal('modalChecklistIntegralI07')">&times;</button>
  </div>
  <div id="checklistHeaderResumen" style="margin-bottom: 1rem; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem;">
@@ -657,16 +658,16 @@
  </div>
  <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
  <button class="btn btn-secondary" onclick="cerrarModal('modalChecklistIntegralI07')">Cerrar</button>
- <button class="btn btn-primary" id="btnProcederElaborarInforme" onclick="procederDesdeChecklist()"> Elaborar Informe</button>
+ <button class="btn btn-primary" id="btnProcederElaborarInforme" onclick="procederDesdeChecklist()">Proceder a Elaborar Informe</button>
  </div>
  </div>
  </div>
 
- <!-- Modal Elaborar Informe Administrativo (I07) -->
+ <!-- Modal Elaborar Informe Administrativo -->
  <div id="modalElaborarInformeI07" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 650px; width: 90%;">
  <div class="modal-header">
- <h3 class="card-title"> Elaborar Informe Administrativo Técnico</h3>
+ <h3 class="card-title">Elaborar Informe Administrativo Técnico</h3>
  <button class="modal-close" onclick="cerrarModal('modalElaborarInformeI07')">&times;</button>
  </div>
  <input type="hidden" id="informeExpedienteId">
@@ -698,11 +699,11 @@
  </div>
  </div>
 
- <!-- Modal Gestión y Aprobación de Informe (I07) -->
+ <!-- Modal Gestión y Aprobación de Informe -->
  <div id="modalGestionInformeI07" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 750px; width: 90%;">
  <div class="modal-header">
- <h3 class="card-title"> Gestión, Revisión y Visado de Informe Técnico</h3>
+ <h3 class="card-title">Gestión, Revisión y Visado de Informe Técnico</h3>
  <button class="modal-close" onclick="cerrarModal('modalGestionInformeI07')">&times;</button>
  </div>
  <input type="hidden" id="gestionInformeId">
@@ -719,7 +720,7 @@
  Enviar a Revisión
  </button>
  <button class="btn btn-secondary btn-sm" id="btnAccionDevolver" onclick="abrirSubModalDevolver()">
- ↩ Observar / Devolver
+ Observar / Devolver
  </button>
  <button class="btn btn-secondary btn-sm" id="btnAccionVisar" onclick="ejecutarTransicionInforme('visar')">
  Visar Informe
@@ -753,12 +754,12 @@
  </div>
  </div>
 
- <!-- Modal Bandeja de Resoluciones y Licencias (I08) -->
+ <!-- Modal Bandeja de Resoluciones y Licencias -->
  <div id="modalBandejaResolucionesI08" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 1000px; width: 95%;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Bandeja de Resoluciones Administrativas y Emisión de Licencias (M09)</h3>
+ <h3 class="card-title">Bandeja de Resoluciones Administrativas y Emisión de Licencias</h3>
  <p class="hint">Expedientes aptos para resolución gerencial, control de firma digital institucional y emisión de certificados oficiales.</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalBandejaResolucionesI08')">&times;</button>
@@ -767,10 +768,10 @@
  <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; justify-content: space-between; flex-wrap: wrap;">
  <div style="display: flex; gap: 0.5rem;">
  <input type="text" id="filtroResolucionesBusqueda" placeholder="Buscar por N° trámite, titular o razón..." style="padding: 0.4rem 0.8rem; font-size: 0.85rem; width: 260px;">
- <button class="btn btn-secondary btn-sm" onclick="cargarBandejaResoluciones()"> Filtrar</button>
+ <button class="btn btn-secondary btn-sm" onclick="cargarBandejaResoluciones()">Filtrar</button>
  </div>
  <div>
- <button class="btn btn-primary btn-sm" onclick="cargarBandejaResoluciones()"> Refrescar Bandeja</button>
+ <button class="btn btn-primary btn-sm" onclick="cargarBandejaResoluciones()">Actualizar Bandeja</button>
  </div>
  </div>
 
@@ -800,11 +801,11 @@
  </div>
  </div>
 
- <!-- Modal Formular Borrador de Resolución (I08) -->
+ <!-- Modal Formular Borrador de Resolución -->
  <div id="modalPrepararResolucionI08" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 680px; width: 90%;">
  <div class="modal-header">
- <h3 class="card-title"> Formular Resolución Administrativa Gerencial</h3>
+ <h3 class="card-title">Formular Resolución Administrativa Gerencial</h3>
  <button class="modal-close" onclick="cerrarModal('modalPrepararResolucionI08')">&times;</button>
  </div>
  <input type="hidden" id="resolucionExpedienteId">
@@ -835,11 +836,11 @@
  </div>
  </div>
 
- <!-- Modal Gestión Integral de Resolución y Licencia (I08) -->
+ <!-- Modal Gestión Integral de Resolución y Licencia -->
  <div id="modalGestionResolucionI08" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 800px; width: 92%;">
  <div class="modal-header">
- <h3 class="card-title"> Gestión de Resolución Gerencial y Emisión de Licencia Oficial</h3>
+ <h3 class="card-title">Gestión de Resolución Gerencial y Emisión de Licencia Oficial</h3>
  <button class="modal-close" onclick="cerrarModal('modalGestionResolucionI08')">&times;</button>
  </div>
  <input type="hidden" id="gestionResolucionId">
@@ -900,7 +901,7 @@
  <div id="modalLogin" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 440px; text-align: left;">
  <div class="modal-header">
- <h3 class="card-title"> Acceso al Sistema Interno</h3>
+ <h3 class="card-title">Acceso al Sistema Interno</h3>
  <button class="modal-close" onclick="cerrarModal('modalLogin')">&times;</button>
  </div>
  <p class="hint" style="margin-bottom: 1rem;">Ingrese sus credenciales de funcionario municipal autorizadas.</p>
@@ -915,7 +916,7 @@
 
  <div class="form-group" style="margin-bottom: 1.25rem;">
  <label for="txtPassword">Contraseña *</label>
- <input type="password" id="txtPassword" placeholder="••••••••" autocomplete="current-password" required>
+ <input type="password" id="txtPassword" placeholder="Ingrese su contraseña" autocomplete="current-password" required>
  </div>
 
  <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
@@ -936,12 +937,12 @@
  </div>
  </div>
 
- <!-- Modal Historial de Decisiones de Pago SAT (M05) -->
+ <!-- Modal Historial de Decisiones de Pago SAT -->
  <div id="modalHistorialPago" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 750px; text-align: left;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Trazabilidad de Decisiones del Pago SAT</h3>
+ <h3 class="card-title">Trazabilidad de Decisiones del Pago SAT</h3>
  <p class="hint" id="lblHistorialPagoCodigo" style="margin: 0.25rem 0 0 0;">Historial inmutable de auditoría de caja.</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalHistorialPago')">&times;</button>
@@ -965,12 +966,12 @@
  </div>
  </div>
 
- <!-- Modal M01: Consulta y Gestión de Cuentas y Operadores -->
+ <!-- Modal: Consulta y Gestión de Cuentas y Operadores -->
  <div id="modalOperadores" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 850px; text-align: left;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Gestión de Cuentas y Operadores Nominativos (M01)</h3>
+ <h3 class="card-title">Gestión de Cuentas y Operadores Nominativos</h3>
  <p class="hint" style="margin: 0.25rem 0 0 0;">Búsqueda de cuentas de administrados y delegación de poderes nominativos con permisos explícitos.</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalOperadores')">&times;</button>
@@ -979,7 +980,7 @@
  <!-- Buscador de Cuenta -->
  <div style="display: flex; gap: 0.5rem; margin: 1rem 0; align-items: center;">
  <input type="text" id="inputBuscarCuentaDoc" placeholder="Ingrese DNI (8 dígitos) o RUC (11 dígitos)..." style="flex: 1; padding: 0.45rem 0.75rem; font-size: 0.9rem;">
- <button class="btn btn-primary" onclick="buscarCuentaPorDocumento()"> Cuenta</button>
+ <button class="btn btn-primary" onclick="buscarCuentaPorDocumento()">Buscar Cuenta</button>
  </div>
 
  <div id="infoCuentaBox" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
@@ -994,7 +995,7 @@
  <div id="seccionListaOperadores" style="display: none;">
  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
  <h4 style="margin: 0; font-size: 0.95rem; color: #1e3a8a;">Operadores Nominativos Asignados</h4>
- <button class="btn btn-success btn-sm" onclick="abrirFormNuevoOperador()"> Designar Operador</button>
+ <button class="btn btn-success btn-sm" onclick="abrirFormNuevoOperador()">Designar Operador</button>
  </div>
  <div class="table-responsive">
  <table class="data-table">
@@ -1044,12 +1045,12 @@
  <!-- =========================================================================
  MODAL: ADMINISTRACIÓN DE PLANTILLAS OFICIALES ITSE Y LICENCIA
  ========================================================================= -->
- <div class="modal" id="modalAdminPlantillas">
+ <div class="modal-backdrop" id="modalAdminPlantillas" style="display: none;">
  <div class="modal-content" style="max-width: 1050px; max-height: 90vh; overflow-y: auto;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Administración y Versionado de Plantillas Documentales Oficiales</h3>
- <p class="hint" style="margin: 0.25rem 0 0 0;">Control de integridad SHA-256, no retroactividad documental e historial inmutable (Defensa Civil & Licencias).</p>
+ <h3 class="card-title">Administración y Versionado de Plantillas Documentales Oficiales</h3>
+ <p class="hint" style="margin: 0.25rem 0 0 0;">Control de integridad SHA-256, no retroactividad documental e historial inmutable (Defensa Civil y Licencias).</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalAdminPlantillas')">&times;</button>
  </div>
@@ -1060,7 +1061,7 @@
  <button class="btn btn-secondary btn-sm" onclick="filtrarPlantillasAdmin('ITSE')">Defensa Civil / ITSE (4)</button>
  <button class="btn btn-secondary btn-sm" onclick="filtrarPlantillasAdmin('LICENCIA')">Licencia (1)</button>
  </div>
- <button class="btn btn-secondary btn-sm" onclick="cargarPlantillasAdmin()"> Refrescar Catálogo</button>
+ <button class="btn btn-secondary btn-sm" onclick="cargarPlantillasAdmin()">Actualizar Catálogo</button>
  </div>
 
  <div class="table-responsive">
@@ -1084,9 +1085,9 @@
  </div>
 
  <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 0.85rem; border-radius: 4px; margin-top: 1.25rem; font-size: 0.8rem; color: #1e40af;">
- <strong> POLÍTICA DE NO RETROACTIVIDAD DOCUMENTAL:</strong>
+ <strong>POLÍTICA DE NO RETROACTIVIDAD DOCUMENTAL:</strong>
  <p style="margin: 0.2rem 0 0 0;">
- La sustitución de una plantilla no altera expedientes ya formalizados o licencias emitidas con versiones previas. Cada documento firmado mantiene su snapshot inmutable y trazabilidad SHA-256 histórica.
+ La sustitución de una plantilla no altera expedientes ya formalizados o licencias emitidas con versiones previas. Cada documento firmado mantiene su copia inmutable y trazabilidad SHA-256 histórica.
  </p>
  </div>
 
@@ -1097,11 +1098,11 @@
  </div>
 
  <!-- Submodal: Sustituir Plantilla Oficial (Nueva Versión) -->
- <div class="modal" id="modalSustituirPlantilla">
+ <div class="modal-backdrop" id="modalSustituirPlantilla" style="display: none;">
  <div class="modal-content" style="max-width: 600px;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Sustituir Plantilla Oficial por Nueva Versión</h3>
+ <h3 class="card-title">Sustituir Plantilla Oficial por Nueva Versión</h3>
  <p class="hint" id="lblSubtituloSustituir">Carga controlada con verificación de autenticidad PDF</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalSustituirPlantilla')">&times;</button>
@@ -1129,7 +1130,7 @@
  <div class="form-group">
  <label for="txtSustituirMotivo">Motivo de Sustitución / Base Normativa de Modificación *</label>
  <textarea id="txtSustituirMotivo" rows="3" placeholder="Ej: Actualización del formato según Decreto Supremo N° 002-2026-PCM y calibración de campos..." style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
- <span class="hint">Obligatorio para auditoría y trazabilidad RNF-20.</span>
+ <span class="hint">Obligatorio para el registro de auditoría y trazabilidad documental.</span>
  </div>
  </div>
 
@@ -1141,11 +1142,11 @@
  </div>
 
  <!-- Submodal: Historial Inmutable de Versiones -->
- <div class="modal" id="modalHistorialPlantilla">
+ <div class="modal-backdrop" id="modalHistorialPlantilla" style="display: none;">
  <div class="modal-content" style="max-width: 900px; max-height: 85vh; overflow-y: auto;">
  <div class="modal-header">
  <div>
- <h3 class="card-title"> Historial Inmutable de Versiones</h3>
+ <h3 class="card-title">Historial Inmutable de Versiones</h3>
  <p class="hint" id="lblHistorialSubtitulo">Auditoría cronológica y trazabilidad de versiones anteriores</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalHistorialPlantilla')">&times;</button>
@@ -1179,10 +1180,10 @@
  </div>
 
  <!-- Submodal: Previsualización de Plantilla en Backoffice -->
- <div class="modal" id="modalPreviewPlantillaInterno">
+ <div class="modal-backdrop" id="modalPreviewPlantillaInterno" style="display: none;">
  <div class="modal-content" style="max-width: 950px; height: 90vh; display: flex; flex-direction: column;">
  <div class="modal-header">
- <h3 class="card-title" id="lblPreviewInternoTitulo"> Previsualización de Plantilla</h3>
+ <h3 class="card-title" id="lblPreviewInternoTitulo">Previsualización de Plantilla</h3>
  <button class="modal-close" onclick="cerrarModal('modalPreviewPlantillaInterno')">&times;</button>
  </div>
  <div style="flex: 1; padding: 0; background: #525659;">
@@ -1194,7 +1195,7 @@
  </div>
  </div>
 
- <!-- Modal Bandeja de Reclamaciones (M11) -->
+ <!-- Modal Bandeja de Reclamaciones -->
  <div id="modalBandejaReclamaciones" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 950px; text-align: left;">
  <div class="modal-header">
@@ -1233,7 +1234,7 @@
  </div>
  </div>
 
- <!-- Modal Resolver Reclamación (M11) -->
+ <!-- Modal Resolver Reclamación -->
  <div id="modalResolverReclamacionAction" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 550px; text-align: left;">
  <div class="modal-header">
@@ -1263,13 +1264,13 @@
  </div>
  </div>
 
- <!-- Modal Consola de Auditoría TI (M12) -->
+ <!-- Modal Consola de Auditoría TI -->
  <div id="modalConsolaAuditoria" class="modal-backdrop" style="display: none;">
  <div class="modal-content" style="max-width: 950px; text-align: left;">
  <div class="modal-header">
  <div>
- <h3 class="card-title">Consola de Auditoría e Integridad Criptográfica (M12)</h3>
- <p class="hint" style="margin: 0.25rem 0 0 0;">Trazabilidad inmutable append-only de transiciones de estado, hashes SHA-256 y responsables.</p>
+ <h3 class="card-title">Consola de Auditoría e Integridad Criptográfica</h3>
+ <p class="hint" style="margin: 0.25rem 0 0 0;">Trazabilidad inmutable de transiciones de estado, hashes SHA-256 y funcionarios responsables.</p>
  </div>
  <button class="modal-close" onclick="cerrarModal('modalConsolaAuditoria')">&times;</button>
  </div>
@@ -1304,7 +1305,7 @@
  </div>
 
  <footer class="app-footer">
- <p>Municipalidad Provincial de Huamanga — Sistema de Gestión Documentaria de Licencias</p>
+ <p>Municipalidad Provincial de Huamanga | Sistema de Gestión Documentaria de Licencias</p>
  </footer>
 
  <script src="js/portal-interno.js?v=4.1.0"></script>

@@ -57,7 +57,7 @@ body {
   flex-direction: column;
 }
 
-/* Header & Navigation — Identidad Institucional: Azul & Rojo Carmesí */
+/* Header & Navigation - Identidad Institucional: Azul y Rojo Carmesí */
 header.app-header {
   background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 45%, var(--huamanga-red) 100%);
   border-bottom: 3px solid var(--huamanga-gold);
@@ -268,7 +268,7 @@ input:focus, select:focus, textarea:focus {
   font-size: 0.8rem;
 }
 
-/* Badges Semánticos V2 — Catálogo de 10 Estados Oficiales (ERS 3.1) */
+/* Badges Semánticos de Estados Oficiales */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -411,7 +411,7 @@ table.data-table tr:hover {
 }
 
 /* Modals */
-.modal-backdrop {
+.modal-backdrop, .modal {
   position: fixed;
   top: 0;
   left: 0;

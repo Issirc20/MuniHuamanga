@@ -1,4 +1,4 @@
-﻿# 08. Decisiones Arquitectónicas (ADR) — Índice y Registro Canónico
+# 08. Decisiones Arquitectónicas (ADR) — Índice y Registro Canónico
 ## Sistema de Gestión Documentaria de Licencia de Funcionamiento
 ### Municipalidad Provincial de Huamanga (Ayacucho, Perú)
 
@@ -100,7 +100,7 @@ Durante la fase inicial de concepción del proyecto (Fase V1) se adoptaron decis
 
 ```mermaid
 graph LR
-    subgraph Fase V1 (Antecedentes)
+    subgraph FaseV1 ["Fase V1 (Antecedentes)"]
         V1_01["ADR-01: Monolito vs Microservicios"]
         V1_02["ADR-02: Clean Architecture"]
         V1_03["ADR-03: Java 21 / Spring Boot 3"]
@@ -112,7 +112,7 @@ graph LR
         V1_09["ADR-09: Anexos ITSE Híbridos"]
     end
 
-    subgraph Fase V2 (Registro Canónico Maestro)
+    subgraph FaseV2 ["Fase V2 (Registro Canónico Maestro)"]
         V2_01["ADR-01 (V2): Monolito Modular & Clean Architecture"]
         V2_02["ADR-02 (V2): Autorización Backend & IDOR/BOLA"]
         V2_03["ADR-03 (V2): Cuentas, Establecimientos e Inmutabilidad"]

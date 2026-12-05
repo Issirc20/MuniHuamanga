@@ -1,3 +1,4 @@
+# Perfil aislado de pruebas de integración y concurrencia (@ActiveProfiles("local"))
 server:
   port: 8081
 

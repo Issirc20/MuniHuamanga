@@ -75,7 +75,6 @@ public class SolicitudBorradorService {
                 .fechaCreacion(ahora)
                 .fechaActualizacion(ahora)
                 .estado(EstadoBorrador.EN_EDICION)
-                .version(0L)
                 .modalidadTramite(dto.getModalidadTramite())
                 .nombreComercialDeclarado(dto.getNombreComercialDeclarado() != null ? dto.getNombreComercialDeclarado().trim() : establecimiento.getNombreComercial())
                 .giroNegocioDeclarado(dto.getGiroNegocioDeclarado() != null ? dto.getGiroNegocioDeclarado().trim() : establecimiento.getGiroPrincipal())

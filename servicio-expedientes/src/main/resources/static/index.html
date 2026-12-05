@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Municipalidad Provincial de Huamanga — Sistema Oficial de Gestión del Trámite de Licencias de Funcionamiento conforme a la Ley N° 28976 y TUO LPAG.">
-  <title>MuniHuamanga — Sistema de Gestión de Licencias de Funcionamiento V2</title>
+  <meta name="description" content="Municipalidad Provincial de Huamanga - Sistema Oficial de Gestión del Trámite de Licencias de Funcionamiento conforme a la Ley N° 28976 y TUO de la Ley N° 27444.">
+  <title>Municipalidad Provincial de Huamanga | Licencias de Funcionamiento</title>
   <link rel="stylesheet" href="css/styles.css">
   <style>
     .hero-banner {
       text-align: center;
-      padding: 3.5rem 1.5rem 2.5rem;
+      padding: 3rem 1.5rem 2.25rem;
       background: #ffffff;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow);
       border: 1px solid var(--border-light);
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.25rem;
     }
     .hero-crest {
       width: 72px;
@@ -27,40 +27,39 @@
       object-fit: contain;
     }
     .hero-title {
-      font-size: 2.1rem;
+      font-size: 2rem;
       color: var(--primary);
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
       margin-bottom: 0.75rem;
-      line-height: 1.2;
+      line-height: 1.25;
     }
     .hero-subtitle {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--text-muted);
-      max-width: 800px;
-      margin: 0 auto 1.5rem;
+      max-width: 760px;
+      margin: 0 auto 1.25rem;
       line-height: 1.6;
     }
     .portal-cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 2rem;
-      margin-bottom: 3rem;
+      margin-bottom: 2.5rem;
     }
     .portal-access-card {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 2.25rem 2rem;
+      padding: 2rem;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-      position: relative;
     }
     .portal-access-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       box-shadow: var(--shadow-lg);
       border-color: var(--primary);
     }
@@ -77,43 +76,34 @@
     }
     .card-title-lg {
       color: var(--primary);
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
     .card-desc-text {
       color: var(--text-muted);
       font-size: 0.92rem;
       line-height: 1.6;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
       flex: 1;
     }
     .card-features-list {
-      list-style: none;
-      padding: 0;
+      list-style: disc;
+      padding-left: 1.25rem;
       margin: 0 0 1.75rem;
       border-top: 1px solid var(--border-light);
       padding-top: 1rem;
     }
     .card-features-list li {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text-main);
-      padding: 0.35rem 0;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .card-features-list li::before {
-      content: "•";
-      color: var(--primary);
-      font-size: 1.2rem;
+      padding: 0.3rem 0;
     }
   </style>
 </head>
 <body>
 
-  <!-- Encabezado Institucional -->
-  <header class="app-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+  <header class="app-header">
     <div class="header-brand">
       <div class="shield-icon"><img src="img/escudo-huamanga.png" alt="Escudo de Huamanga"></div>
       <div>
@@ -121,29 +111,28 @@
         <p>Gerencia de Desarrollo Económico y Licencias de Funcionamiento</p>
       </div>
     </div>
-    <a href="portal-interno.html" style="font-size: 0.85rem; font-weight: 600; color: #ffffff; opacity: 0.85; text-decoration: none; white-space: nowrap;">
-      Acceso institucional →
-    </a>
+    <nav class="app-nav">
+      <a href="portal-ciudadano.html">Portal del Administrado</a>
+      <a href="verificar-licencia.html">Verificación QR</a>
+      <a href="portal-interno.html">Acceso Institucional</a>
+    </nav>
   </header>
 
   <main class="container">
 
-    <!-- Hero Banner Solemne -->
     <div class="hero-banner">
       <div class="hero-crest">
         <img src="img/escudo-huamanga.png" alt="Escudo Institucional de Huamanga">
       </div>
-      <span class="badge badge-presentado" style="margin-bottom: 1rem;">Marco Normativo: Ley N° 28976 & D.S. N° 046-2017-PCM</span>
+      <span class="badge badge-presentado" style="margin-bottom: 1rem;">Ley Marco N° 28976 y D.S. N° 046-2017-PCM</span>
       <h2 class="hero-title">
-        Sistema Institucional de Licencias de Funcionamiento
+        Sistema de Licencias de Funcionamiento
       </h2>
       <p class="hero-subtitle">
-        Plataforma oficial de la Municipalidad Provincial de Huamanga para la digitalización integral,
-        celeridad administrativa, formalización comercial de MYPES y fiscalización mediante código QR seguro.
+        Plataforma institucional de la Municipalidad Provincial de Huamanga para la presentación, evaluación técnica, emisión y verificación de licencias de funcionamiento.
       </p>
     </div>
 
-    <!-- Acceso principal: Portal del Administrado -->
     <div class="portal-cards-grid" style="grid-template-columns: minmax(320px, 680px); justify-content: center;">
       <div class="portal-access-card">
         <div>
@@ -155,50 +144,44 @@
           </div>
           <h3 class="card-title-lg">Portal del Administrado</h3>
           <p class="card-desc-text">
-            Mesa de Partes Virtual orientada a ciudadanos, emprendedores y personas jurídicas (RUC).
-            Permite preparar la solicitud en línea, autoguardar borradores y tramitar formalmente su expediente.
+            Mesa de Partes Virtual para personas naturales y jurídicas. Permite registrar establecimientos, completar los anexos normativos y consultar el estado del expediente.
           </p>
           <ul class="card-features-list">
-            <li>Solicitud guiada paso a paso con mapa georreferenciado</li>
-            <li>Generación automática de Declaración Jurada (Anexo 1)</li>
-            <li>Autoguardado y reanudación de borradores</li>
-            <li>Seguimiento en línea con traducción clara de estados</li>
+            <li>Registro de solicitud asistida con ubicación georreferenciada</li>
+            <li>Generación de Declaración Jurada (Anexo 1) y formatos ITSE</li>
+            <li>Guardado parcial y continuación de borradores</li>
+            <li>Seguimiento de plazos y descarga de documentos emitidos</li>
           </ul>
         </div>
         <a href="portal-ciudadano.html" class="btn btn-primary" style="width: 100%;">
-          Ingresar al Portal Ciudadano →
+          Ingresar al Portal del Administrado
         </a>
       </div>
     </div>
 
-    <!-- Enlace secundario: verificación pública de licencias (no requiere cuenta) -->
     <div style="text-align: center; margin-bottom: 2rem;">
-      <a href="verificar-licencia.html" style="font-size: 0.9rem; font-weight: 600; color: var(--primary); text-decoration: none;">
-        ¿Necesita verificar si una licencia es válida? Consulte aquí →
+      <a href="verificar-licencia.html" style="font-size: 0.9rem; font-weight: 600; color: var(--primary); text-decoration: underline;">
+        Verificación pública de validez de licencias emitidas
       </a>
     </div>
 
-    <!-- Bloque Informativo Institucional -->
     <div class="card" style="background: var(--surface-alt); border-left: 4px solid var(--primary);">
       <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 700;">
-        Información y Asistencia al Contribuyente
+        Atención y Orientación al Contribuyente
       </h4>
       <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">
-        Horario de Atención Presencial: Lunes a Viernes de 08:00 a 16:30 hrs en la Sede Municipal (Portal Independencia N° 72, Plaza Mayor de Huamanga).
-        Consultas sobre el estado de su trámite: Mesa de Partes Virtual y línea de orientación ciudadana.
+        Horario de atención presencial: lunes a viernes de 08:00 a 16:30 horas en la Sede Municipal (Portal Independencia N° 72, Plaza Mayor de Huamanga).
       </p>
     </div>
 
   </main>
 
-  <!-- Pie de Página Institucional -->
   <footer class="app-footer">
-    <p style="margin-bottom: 0.35rem; font-weight: 600;">Municipalidad Provincial de Huamanga — Ayacucho, Perú</p>
+    <p style="margin-bottom: 0.35rem; font-weight: 600;">Municipalidad Provincial de Huamanga - Ayacucho, Perú</p>
     <p style="font-size: 0.75rem; color: #94a3b8; margin: 0;">
-      Sistema de Licencias de Funcionamiento V2 • Plataforma de Gobierno Digital • Conforme a Ley N° 28976 y Ley N° 27444
+      Subgerencia de Comercio, Licencias y Control Sanitario | Ley N° 28976 y TUO de la Ley N° 27444
     </p>
   </footer>
 
 </body>
 </html>
-
