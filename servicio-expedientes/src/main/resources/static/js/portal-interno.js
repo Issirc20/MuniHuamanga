@@ -1,4 +1,4 @@
-﻿const BACKEND_BASE = (window.location.protocol.startsWith('http') && window.location.port === '8081') ? '' : 'http://localhost:8081';
+const BACKEND_BASE = (window.location.protocol.startsWith('http') && window.location.port === '8081') ? '' : 'http://localhost:8081';
 const API_BASE = `${BACKEND_BASE}/api/expedientes`;
 const API_FORMULARIOS = `${BACKEND_BASE}/api/formularios`;
 const API_AUTH = `${BACKEND_BASE}/api/auth`;
@@ -13,9 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
  cargarExpedientes();
 });
 
-/* ══════════════════════════════════════════════════════════════════════════
- GESTIÓN DE SESIÓN Y SEGURIDAD JWT (Fase 04 Sprint 4-C)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ GESTIÓN DE SESIÓN Y SEGURIDAD JWT
+ ========================================================================== */
 
 function verificarSesion() {
  const token = localStorage.getItem('jwt_token');
@@ -35,7 +35,7 @@ function verificarSesion() {
  else if (rol === 'ROLE_INSPECTOR') { badgeClass += ' role-inspector'; rolDesc = 'INSPECTOR MUNICIPAL'; }
 
  if (label) {
- label.innerHTML = ` <strong>${usuario}</strong> <span class="${badgeClass}">${rolDesc}</span>`;
+ label.innerHTML = `<strong>${usuario}</strong> <span class="${badgeClass}">${rolDesc}</span>`;
  label.style.display = 'inline-block';
  }
  if (btnCerrar) btnCerrar.style.display = 'inline-block';
@@ -60,40 +60,33 @@ function aplicarPermisosVisuales(rol) {
  const btnOps = document.getElementById('btnAccionOperadores');
  const btnRecl = document.getElementById('btnAccionReclamaciones');
  const btnAudit = document.getElementById('btnAccionAuditoria');
+ const btnPlantillas = document.getElementById('btnAccionPlantillasItse');
 
  if (!rol) {
- if (btnPagos) btnPagos.style.display = 'inline-block';
- if (btnZoni) btnZoni.style.display = 'inline-block';
- if (btnEval) btnEval.style.display = 'inline-block';
- if (btnRes) btnRes.style.display = 'inline-block';
- if (btnTupa) btnTupa.style.display = 'inline-block';
+ if (btnPagos) btnPagos.style.display = 'flex';
+ if (btnZoni) btnZoni.style.display = 'flex';
+ if (btnEval) btnEval.style.display = 'flex';
+ if (btnRes) btnRes.style.display = 'flex';
+ if (btnTupa) btnTupa.style.display = 'flex';
  if (btnOps) btnOps.style.display = 'none';
- if (btnRecl) btnRecl.style.display = 'inline-block';
+ if (btnRecl) btnRecl.style.display = 'flex';
  if (btnAudit) btnAudit.style.display = 'none';
+ if (btnPlantillas) btnPlantillas.style.display = 'flex';
  return;
  }
 
- // Modelo de 4 actores: el Funcionario de Licencias concentra pagos, zonificación,
- // evaluación, resoluciones y reclamaciones; el Administrador del Sistema gestiona TUPA, operadores y auditoría TI.
  const esAdmin = rol === 'ROLE_ADMIN';
  const esFuncionario = rol === 'ROLE_FUNCIONARIO_LICENCIAS';
 
- if (btnPagos) {
- btnPagos.style.display = esFuncionario ? 'inline-block' : 'none';
- if (esFuncionario) {
- btnPagos.className = 'btn btn-primary btn-sm';
- btnPagos.style.background = '#d97706';
- btnPagos.style.borderColor = '#b45309';
- }
- }
-
- if (btnZoni) btnZoni.style.display = esFuncionario ? 'inline-block' : 'none';
- if (btnEval) btnEval.style.display = esFuncionario ? 'inline-block' : 'none';
- if (btnRes) btnRes.style.display = esFuncionario ? 'inline-block' : 'none';
- if (btnRecl) btnRecl.style.display = esFuncionario ? 'inline-block' : 'none';
- if (btnTupa) btnTupa.style.display = esAdmin ? 'inline-block' : 'none';
- if (btnOps) btnOps.style.display = esAdmin ? 'inline-block' : 'none';
- if (btnAudit) btnAudit.style.display = esAdmin ? 'inline-block' : 'none';
+ if (btnPagos) btnPagos.style.display = (esFuncionario || esAdmin) ? 'flex' : 'none';
+ if (btnZoni) btnZoni.style.display = (esFuncionario || esAdmin) ? 'flex' : 'none';
+ if (btnEval) btnEval.style.display = (esFuncionario || esAdmin) ? 'flex' : 'none';
+ if (btnRes) btnRes.style.display = (esFuncionario || esAdmin) ? 'flex' : 'none';
+ if (btnRecl) btnRecl.style.display = (esFuncionario || esAdmin) ? 'flex' : 'none';
+ if (btnTupa) btnTupa.style.display = (esAdmin || esFuncionario) ? 'flex' : 'none';
+ if (btnOps) btnOps.style.display = (esAdmin || esFuncionario) ? 'flex' : 'none';
+ if (btnAudit) btnAudit.style.display = esAdmin ? 'flex' : 'none';
+ if (btnPlantillas) btnPlantillas.style.display = (esAdmin || esFuncionario) ? 'flex' : 'none';
 }
 
 /**
@@ -140,7 +133,7 @@ async function iniciarSesion() {
  if (errorBox) errorBox.style.display = 'none';
  if (submitBtn) {
  submitBtn.disabled = true;
- submitBtn.innerHTML = '⏳ Conectando...';
+ submitBtn.innerHTML = 'Conectando...';
  }
 
  try {
@@ -216,15 +209,15 @@ async function fetchConAuth(url, options = {}) {
 
  if (res.status === 403) {
  const rolActual = localStorage.getItem('jwt_rol') || 'USUARIO';
- throw new Error(` Acceso Denegado: Su rol actual (${rolActual.replace('ROLE_', '')}) no cuenta con los permisos necesarios para realizar esta operación.`);
+ throw new Error(`Acceso Denegado: Su rol actual (${rolActual.replace('ROLE_', '')}) no cuenta con los permisos necesarios para realizar esta operación.`);
  }
 
  return res;
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
+/* ==========================================================================
  BANDEJA DE TRÁMITES Y KPIS
- ══════════════════════════════════════════════════════════════════════════ */
+ ========================================================================== */
 
 async function cargarExpedientes(soloAlerta = false) {
  const tbody = document.getElementById('tablaExpedientesBody');
@@ -250,7 +243,7 @@ async function cargarExpedientes(soloAlerta = false) {
 
  tbody.innerHTML = expedientes.map(exp => {
  const alertaBadge = exp.alertaVencimiento && exp.estado !== 'APROBADO' && exp.estado !== 'RECHAZADO'
- ? `<span class="badge badge-alert"> ${exp.diasHabilesRestantes}d hábiles</span>`
+ ? `<span class="badge badge-alert">${exp.diasHabilesRestantes}d hábiles</span>`
  : `<span>${exp.diasHabilesRestantes}d hábiles</span>`;
 
  return `
@@ -276,7 +269,7 @@ async function cargarExpedientes(soloAlerta = false) {
  <td>
  <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
  ${renderAcciones(exp)}
- <button class="btn btn-secondary btn-sm" onclick="verHistorial('${exp.id}')"> Trazabilidad</button>
+ <button class="btn btn-secondary btn-sm" onclick="verHistorial('${exp.id}')">Trazabilidad</button>
  </div>
  </td>
  </tr>
@@ -332,12 +325,30 @@ function renderAcciones(exp) {
  if (exp.estado === 'PRESENTADO') {
  return `
  <button class="btn btn-primary btn-sm" onclick="abrirModalItse('${exp.id}')" title="Calificar riesgo ITSE y validar admisibilidad documental">
- Calificar ITSE / Admisibilidad
+ Admitir / Calificar ITSE
  </button>
  <button class="btn btn-warning btn-sm" onclick="abrirModalObservacion('${exp.id}')" title="Formular observaciones formales según LPAG">
  Observar
  </button>
  <button class="btn btn-danger btn-sm" onclick="abrirModalRechazo('${exp.id}')" title="Rechazar solicitud formal">
+ Rechazar
+ </button>
+ `;
+ }
+
+ if (exp.estado === 'PENDIENTE_PAGO' || exp.estado === 'DOCUMENTOS_VALIDADOS') {
+ const vchId = exp.voucherId || exp.voucherSatId || '';
+ return `
+ <button class="btn btn-secondary btn-sm" onclick="generarVoucherSat('${exp.id}')" title="Consultar orden de pago SAT">
+ Orden de Pago
+ </button>
+ <button class="btn btn-success btn-sm" onclick="abrirBandejaPagos()">
+ Validar Pago SAT
+ </button>
+ <button class="btn btn-warning btn-sm" onclick="abrirModalObservacion('${exp.id}')" title="Formular observaciones según LPAG">
+ Observar
+ </button>
+ <button class="btn btn-danger btn-sm" onclick="abrirModalRechazo('${exp.id}')">
  Rechazar
  </button>
  `;
@@ -357,28 +368,13 @@ function renderAcciones(exp) {
  `;
  }
 
- if (exp.estado === 'DOCUMENTOS_VALIDADOS') {
- const vchId = exp.voucherId || exp.voucherSatId || '';
- return `
- <button class="btn btn-secondary btn-sm" onclick="generarVoucherSat('${exp.id}')" title="Generar código de voucher SAT">
- Generar Voucher
- </button>
- <button class="btn btn-success btn-sm" onclick="abrirModalPago('${exp.id}', '${vchId}')">
- Validar Pago
- </button>
- <button class="btn btn-warning btn-sm" onclick="abrirModalObservacion('${exp.id}')" title="Formular observaciones según LPAG">
- Observar
- </button>
- <button class="btn btn-danger btn-sm" onclick="abrirModalRechazo('${exp.id}')">
- Rechazar
- </button>
- `;
- }
-
  if (exp.estado === 'EN_EVALUACION' || exp.estado === 'EN_EVALUACION_FINAL' || exp.estado === 'SUBSANADO') {
  return `
- <button class="btn btn-primary btn-sm" onclick="abrirEvaluacionAdmin('${exp.id}')" title="Formular informe administrativo técnico">
- Informe Técnico (I07)
+ <button class="btn btn-secondary btn-sm" onclick="abrirModalZonificacion('${exp.id}')" title="Evaluar compatibilidad de uso y zonificación PDU">
+ Zonificación
+ </button>
+ <button class="btn btn-primary btn-sm" onclick="verChecklistIntegral('${exp.id}')" title="Verificar checklist e informe administrativo técnico">
+ Informe Técnico
  </button>
  <button class="btn btn-warning btn-sm" onclick="abrirModalObservacion('${exp.id}')" title="Formular observaciones según LPAG">
  Observar
@@ -392,7 +388,7 @@ function renderAcciones(exp) {
  if (exp.estado === 'APTO_PARA_RESOLUCION') {
  return `
  <button class="btn btn-primary btn-sm" onclick="abrirBandejaResoluciones()" title="Gestionar resolución gerencial y firma digital">
- Resoluciones (I08)
+ Resoluciones
  </button>
  <button class="btn btn-warning btn-sm" onclick="abrirModalObservacion('${exp.id}')" title="Formular observaciones según LPAG">
  Observar
@@ -405,8 +401,8 @@ function renderAcciones(exp) {
  <button class="btn btn-primary btn-sm" onclick="abrirModalSubsanacion('${exp.id}')" title="Registrar subsanación presentada por el administrado">
  Subsanar
  </button>
- <button class="btn btn-danger btn-sm" onclick="abrirModalRechazo('${exp.id}')" title="Desestimar por vencimiento de plazo de subsanación">
- Denegar
+ <button class="btn btn-danger btn-sm" onclick="abrirModalRechazo('${exp.id}')" title="Archivar por vencimiento de plazo de subsanación">
+ Archivar
  </button>
  `;
  }
@@ -457,19 +453,26 @@ function abrirModalItse(id) {
 async function guardarClasificacionItse() {
  const id = document.getElementById('itseExpedienteId').value;
  const nivel = document.getElementById('selectNivelRiesgo').value;
- const informe = document.getElementById('txtInformeItse').value;
- const obs = document.getElementById('txtObsItse').value;
- const usuario = localStorage.getItem('jwt_usuario') || 'EVALUADOR_ITSE';
+ const informe = document.getElementById('txtInformeItse').value.trim();
+ const obs = document.getElementById('txtObsItse').value.trim();
+
+ const sustentoTexto = obs && obs.length >= 10
+ ? `${obs} (Nivel de riesgo ITSE: ${nivel})`
+ : `Admisibilidad documental conforme a requisitos TUPA y nivel de riesgo ITSE ${nivel}.`;
 
  try {
- const res = await fetchConAuth(`${API_BASE}/${id}/clasificar-riesgo`, {
- method: 'PATCH',
+ const res = await fetchConAuth(`${API_BASE}/${id}/admision`, {
+ method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ nivelRiesgo: nivel, informeItseNumero: informe, observaciones: obs, usuario: usuario })
+ body: JSON.stringify({
+ sustento: sustentoTexto,
+ medioValidacionIdentidad: 'VERIFICACION_PRESENCIAL_DNI',
+ referenciaValidacionIdentidad: informe || 'Mesa de Partes Municipal'
+ })
  });
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
- throw new Error(err.message || 'Error al registrar dictamen ITSE');
+ throw new Error(err.message || 'Error al registrar admisión y dictamen ITSE');
  }
  cerrarModal('modalItse');
  cargarExpedientes();
@@ -480,13 +483,14 @@ async function guardarClasificacionItse() {
 
 async function generarVoucherSat(id) {
  try {
- const res = await fetchConAuth(`${API_BASE}/${id}/voucher`, { method: 'POST' });
+ const res = await fetchConAuth(`${API_BASE}/${id}/orden-pago`);
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
- throw new Error(err.message || 'Error al generar voucher');
+ throw new Error(err.message || 'Error al consultar orden de pago SAT');
  }
  const vch = await res.json();
- alert(` Voucher SAT Generado exitosamente:\n\nCódigo: ${vch.voucherId}\nMonto: S/. ${vch.monto.toFixed(2)}\nCódigo de Barras: ${vch.codigoBarrasSat}`);
+ const monto = vch.montoTasa != null ? Number(vch.montoTasa).toFixed(2) : (vch.monto != null ? Number(vch.monto).toFixed(2) : '154.50');
+ alert(`Orden de Pago SAT:\n\nExpediente: ${vch.numeroTramite || id}\nMonto TUPA: S/. ${monto}\nConcepto: ${vch.conceptoTupa || 'Licencia de Funcionamiento e ITSE'}`);
  cargarExpedientes();
  } catch (err) {
  alert(err.message);
@@ -503,13 +507,17 @@ async function confirmarPagoSat() {
  const id = document.getElementById('pagoExpedienteId').value;
  const voucher = document.getElementById('txtVoucherId').value.trim();
  const op = document.getElementById('txtOperacionSat').value.trim();
- const usuario = localStorage.getItem('jwt_usuario') || 'CAJA_SAT';
 
  try {
- const res = await fetchConAuth(`${API_BASE}/${id}/pago`, {
+ const res = await fetchConAuth(`${API_BASE}/${id}/pagos/declarar`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ voucherId: voucher, numeroOperacionSat: op, montoPagado: 218.00, usuario: usuario })
+ body: JSON.stringify({
+ codigoComprobante: voucher,
+ fechaDeclarada: new Date().toISOString().split('T')[0],
+ montoDeclarado: 218.00,
+ observacionesAdministrado: `Operación SAT: ${op}`
+ })
  });
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
@@ -523,24 +531,7 @@ async function confirmarPagoSat() {
 }
 
 async function aprobarExpediente(id) {
- if (!confirm('¿Confirma la APROBACIÓN del expediente y la emisión de la Licencia Digital con Código QR?')) return;
- const usuario = localStorage.getItem('jwt_usuario') || 'GERENCIA_LICENCIAS';
-
- try {
- const res = await fetchConAuth(`${API_BASE}/${id}/aprobar`, {
- method: 'POST',
- headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ aprobado: true, motivo: 'Cumple con los requisitos normativos Ley 28976', funcionarioResponsable: usuario })
- });
- if (!res.ok) {
- const err = await res.json().catch(() => ({}));
- throw new Error(err.message || 'Error al aprobar expediente');
- }
- alert(' Expediente aprobado exitosamente. Licencia emitida con código QR único.');
- cargarExpedientes();
- } catch (err) {
- alert(' ' + err.message);
- }
+ abrirBandejaResoluciones();
 }
 
 function abrirModalRechazo(id) {
@@ -551,18 +542,17 @@ function abrirModalRechazo(id) {
 async function confirmarRechazo() {
  const id = document.getElementById('rechazoExpedienteId').value;
  const motivo = document.getElementById('txtMotivoRechazo').value.trim();
- if (!motivo) return alert('El motivo es obligatorio');
- const usuario = localStorage.getItem('jwt_usuario') || 'GERENCIA_LICENCIAS';
+ if (!motivo || motivo.length < 15) return alert('El sustento legal o técnico debe tener al menos 15 caracteres.');
 
  try {
- const res = await fetchConAuth(`${API_BASE}/${id}/rechazar`, {
+ const res = await fetchConAuth(`${API_BASE}/${id}/archivo`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ aprobado: false, motivo: motivo, funcionarioResponsable: usuario })
+ body: JSON.stringify({ motivo: 'SOLICITUD_NO_PRESENTADA', sustento: motivo })
  });
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
- throw new Error(err.message || 'Error al rechazar expediente');
+ throw new Error(err.message || 'Error al archivar o rechazar expediente');
  }
  cerrarModal('modalRechazo');
  cargarExpedientes();
@@ -580,14 +570,13 @@ function abrirModalObservacion(id) {
 async function confirmarObservacion() {
  const id = document.getElementById('observacionExpedienteId').value;
  const motivo = document.getElementById('txtMotivoObservacion').value.trim();
- if (!motivo) return alert('El detalle de las observaciones es obligatorio');
- const usuario = localStorage.getItem('jwt_usuario') || 'GERENCIA_LICENCIAS';
+ if (!motivo) return alert('El detalle de las observaciones es obligatorio.');
 
  try {
- const res = await fetchConAuth(`${API_BASE}/${id}/observar`, {
+ const res = await fetchConAuth(`${API_BASE}/${id}/observaciones`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ aprobado: false, motivo: motivo, funcionarioResponsable: usuario })
+ body: JSON.stringify([{ requisitoAfectado: 'Evaluación documental y técnica', motivo: motivo }])
  });
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
@@ -595,7 +584,7 @@ async function confirmarObservacion() {
  }
  cerrarModal('modalObservacion');
  cargarExpedientes();
- alert(' Expediente marcado como OBSERVADO. Se notificó al administrado para su subsanación.');
+ alert('Expediente marcado como OBSERVADO. Se notificó al administrado para su subsanación.');
  } catch (err) {
  alert(err.message);
  }
@@ -610,14 +599,13 @@ function abrirModalSubsanacion(id) {
 async function confirmarSubsanacion() {
  const id = document.getElementById('subsanacionExpedienteId').value;
  const detalle = document.getElementById('txtDetalleSubsanacion').value.trim();
- if (!detalle) return alert('El detalle de la subsanación es obligatorio');
- const usuario = localStorage.getItem('jwt_usuario') || 'MESA_DE_PARTES';
+ if (!detalle) return alert('El detalle de la subsanación es obligatorio.');
 
  try {
- const res = await fetchConAuth(`${API_BASE}/${id}/subsanar`, {
+ const res = await fetchConAuth(`${API_BASE}/${id}/observaciones/subsanar`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ detalleSubsanacion: detalle, usuario: usuario })
+ body: JSON.stringify({ detalleSubsanacion: detalle })
  });
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
@@ -625,7 +613,7 @@ async function confirmarSubsanacion() {
  }
  cerrarModal('modalSubsanacion');
  cargarExpedientes();
- alert(' Subsanación registrada con éxito. El expediente retorna al flujo de evaluación.');
+ alert('Subsanación registrada con éxito. El expediente retorna al flujo de evaluación.');
  } catch (err) {
  alert(err.message);
  }
@@ -656,9 +644,9 @@ function cerrarModal(modalId) {
  document.getElementById(modalId).style.display = 'none';
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- GESTIÓN DEL TARIFARIO TUPA MUNICIPAL (Fase 04 Sprint 4-D)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ GESTIÓN DEL TARIFARIO TUPA MUNICIPAL
+ ========================================================================== */
 
 let tarifasTupaCargadas = [];
 
@@ -672,8 +660,8 @@ async function abrirModalTupa() {
  const hint = document.getElementById('hintRolTupa');
  if (hint) {
  hint.innerHTML = esAdmin
- ? ' Modo <strong>ADMINISTRADOR</strong>: Puede modificar los montos y desgloses de las tasas.'
- : 'ℹ Modo <strong>CONSULTA</strong>: La edición de tasas está reservada para el rol ADMINISTRADOR.';
+ ? 'Modo <strong>ADMINISTRADOR</strong>: Puede modificar los montos y desgloses de las tasas.'
+ : 'Modo <strong>CONSULTA</strong>: La edición de tasas está reservada para el rol ADMINISTRADOR.';
  }
 
  try {
@@ -687,8 +675,8 @@ async function abrirModalTupa() {
 
  tbody.innerHTML = tarifasTupaCargadas.map(t => {
  const botonEditar = esAdmin
- ? `<button class="btn btn-secondary btn-sm" onclick="abrirModalEditarTarifa('${t.id}')"></button>`
- : `<span class="badge" style="background: #e2e8f0; color: #64748b;"> Lectura</span>`;
+ ? `<button class="btn btn-secondary btn-sm" onclick="abrirModalEditarTarifa('${t.id}')">Editar</button>`
+ : `<span class="badge" style="background: #e2e8f0; color: #64748b;">Lectura</span>`;
 
  return `
  <tr>
@@ -697,7 +685,7 @@ async function abrirModalTupa() {
  <td><strong style="color: var(--success); font-size: 1.05rem;">S/. ${t.montoTotal.toFixed(2)}</strong></td>
  <td>S/. ${t.derechoTramite.toFixed(2)}</td>
  <td>S/. ${t.costoItse.toFixed(2)}</td>
- <td><span style="font-size: 0.8rem; color: var(--text-muted);">${t.baseLegal || '—'}</span></td>
+ <td><span style="font-size: 0.8rem; color: var(--text-muted);">${t.baseLegal || '-'}</span></td>
  <td>
  <span class="badge ${t.activo ? 'badge-aprobado' : 'badge-rechazado'}">
  ${t.activo ? 'Vigente' : 'Inactivo'}
@@ -718,7 +706,7 @@ function abrirModalEditarTarifa(tarifaId) {
  if (!tarifa) return;
 
  document.getElementById('editTarifaId').value = tarifa.id;
- document.getElementById('editTarifaRiesgo').value = `${tarifa.codigoTupa} — RIESGO ${tarifa.nivelRiesgo}`;
+ document.getElementById('editTarifaRiesgo').value = `${tarifa.codigoTupa} | RIESGO ${tarifa.nivelRiesgo}`;
  document.getElementById('editTarifaMonto').value = tarifa.montoTotal;
  document.getElementById('editTarifaTramite').value = tarifa.derechoTramite;
  document.getElementById('editTarifaItse').value = tarifa.costoItse;
@@ -769,17 +757,17 @@ async function guardarEdicionTarifa() {
  throw new Error(err.message || 'Error al actualizar tarifa TUPA');
  }
 
- alert(' Tarifa TUPA actualizada exitosamente.');
+ alert('Tarifa TUPA actualizada exitosamente.');
  cerrarModal('modalEditarTarifa');
  abrirModalTupa();
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- MÓDULO DE PAGOS SAT — VALIDACIÓN MANUAL (M05 - I06)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ MÓDULO DE PAGOS SAT: VALIDACIÓN MANUAL
+ ========================================================================== */
 
 function abrirBandejaPagos() {
  const modal = document.getElementById('modalBandejaPagos');
@@ -817,10 +805,10 @@ async function cargarBandejaPagos() {
  if (p.estado === 'OBSERVADO') badgeColor = '#ea580c';
  if (p.estado === 'RECHAZADO') badgeColor = '#dc2626';
 
- const btnHist = `<button class="btn btn-secondary btn-sm" onclick="verHistorialPago('${p.id}', '${p.codigoComprobante}')" style="padding: 0.2rem 0.45rem; font-size: 0.75rem;" title="Ver trazabilidad de auditoría de este pago"> Historial</button>`;
+ const btnHist = `<button class="btn btn-secondary btn-sm" onclick="verHistorialPago('${p.id}', '${p.codigoComprobante}')" style="padding: 0.2rem 0.45rem; font-size: 0.75rem;" title="Ver trazabilidad de auditoría de este pago">Historial</button>`;
 
  const acciones = p.estado === 'VALIDADO_MANUALMENTE'
- ? `<span style="color: #16a34a; font-weight: bold; font-size: 0.8rem; margin-right: 0.35rem;"> Validado</span> ${btnHist}`
+ ? `<span style="color: #16a34a; font-weight: bold; font-size: 0.8rem; margin-right: 0.35rem;">Validado</span> ${btnHist}`
  : `
  <button class="btn btn-success btn-sm" onclick="abrirValidarPagoModal('${p.id}', '${p.montoDeclarado}')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Validar</button>
  <button class="btn btn-warning btn-sm" onclick="observarPagoPrompt('${p.id}')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Observar</button>
@@ -831,9 +819,9 @@ async function cargarBandejaPagos() {
  return `
  <tr>
  <td><strong>${p.codigoComprobante}</strong></td>
- <td>${p.fechaDeclarada || '—'}</td>
+ <td>${p.fechaDeclarada || '-'}</td>
  <td>S/. ${(p.montoDeclarado != null ? Number(p.montoDeclarado).toFixed(2) : '0.00')}</td>
- <td>S/. ${(p.tasaTupaEsperada != null ? Number(p.tasaTupaEsperada).toFixed(2) : '—')}</td>
+ <td>S/. ${(p.tasaTupaEsperada != null ? Number(p.tasaTupaEsperada).toFixed(2) : '-')}</td>
  <td><span style="background: ${badgeColor}; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">${p.estado}</span></td>
  <td>${p.validadorNombre || 'Pendiente'}</td>
  <td style="white-space: nowrap;">${acciones}</td>
@@ -891,7 +879,7 @@ async function confirmarValidarPagoManual() {
  }
 
  try {
- const res = await fetchConAuth(`/api/pagos/${pagoId}/validar-manual`, {
+ const res = await fetchConAuth(`/api/pagos/${pagoId}/validar`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  body: JSON.stringify({
@@ -907,13 +895,13 @@ async function confirmarValidarPagoManual() {
  throw new Error(msg);
  }
 
- alert(' Pago validado manualmente exitosamente.');
+ alert('Pago validado manualmente de forma exitosa.');
  cerrarModal('modalValidarPagoAction');
  cargarBandejaPagos();
  cargarExpedientes();
  sugerirSiguientePaso('btnAccionEvaluacion');
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
@@ -936,10 +924,10 @@ async function observarPagoPrompt(pagoId) {
  throw new Error(msg);
  }
 
- alert(' Pago observado exitosamente.');
+ alert('Pago observado exitosamente.');
  cargarBandejaPagos();
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
@@ -962,10 +950,10 @@ async function rechazarPagoPrompt(pagoId) {
  throw new Error(msg);
  }
 
- alert(' Pago rechazado.');
+ alert('Pago rechazado.');
  cargarBandejaPagos();
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
@@ -989,10 +977,10 @@ async function verHistorialPago(pagoId, codigo) {
 
  tbody.innerHTML = lista.map(h => `
  <tr>
- <td style="font-size: 0.8rem;">${h.fechaDecision ? h.fechaDecision.replace('T', ' ').substring(0, 19) : '—'}</td>
- <td><span class="badge" style="font-size: 0.75rem;">${h.estadoAnterior || '—'} → <strong>${h.estadoNuevo}</strong></span></td>
+ <td style="font-size: 0.8rem;">${h.fechaDecision ? h.fechaDecision.replace('T', ' ').substring(0, 19) : '-'}</td>
+ <td><span class="badge" style="font-size: 0.75rem;">${h.estadoAnterior || '-'} / <strong>${h.estadoNuevo}</strong></span></td>
  <td><strong>${h.usuarioNombre || 'Sistema'}</strong></td>
- <td style="font-size: 0.85rem;">${h.motivo || '—'}</td>
+ <td style="font-size: 0.85rem;">${h.motivo || '-'}</td>
  </tr>
  `).join('');
  } catch (err) {
@@ -1000,9 +988,9 @@ async function verHistorialPago(pagoId, codigo) {
  }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- GESTIÓN DE CUENTAS Y OPERADORES (M01)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ GESTIÓN DE CUENTAS Y OPERADORES
+ ========================================================================== */
 
 function abrirBandejaOperadores() {
  const modal = document.getElementById('modalOperadores');
@@ -1023,10 +1011,10 @@ async function buscarCuentaPorDocumento() {
  const c = await res.json();
 
  document.getElementById('infoCuentaBox').style.display = 'block';
- document.getElementById('lblCuentaTitular').textContent = c.razonSocialONombre || '—';
- document.getElementById('lblCuentaDoc').textContent = c.numeroDocumento || '—';
- document.getElementById('lblCuentaTipo').textContent = c.tipoPersona || '—';
- document.getElementById('lblCuentaEmail').textContent = c.email || '—';
+ document.getElementById('lblCuentaTitular').textContent = c.razonSocialONombre || '-';
+ document.getElementById('lblCuentaDoc').textContent = c.numeroDocumento || '-';
+ document.getElementById('lblCuentaTipo').textContent = c.tipoPersona || '-';
+ document.getElementById('lblCuentaEmail').textContent = c.email || '-';
  document.getElementById('lblCuentaEstado').textContent = c.estado || 'ACTIVA';
 
  document.getElementById('opCuentaId').value = c.id;
@@ -1034,7 +1022,7 @@ async function buscarCuentaPorDocumento() {
 
  renderListaOperadores(c.operadores || []);
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
@@ -1049,7 +1037,7 @@ function renderListaOperadores(ops) {
  <tr>
  <td><strong>${o.dniOperador}</strong></td>
  <td>${o.nombreCompleto}</td>
- <td>${o.poderSustento || '—'}</td>
+ <td>${o.poderSustento || '-'}</td>
  <td style="font-size: 0.8rem;">
  ${o.puedeCrearBorrador ? '<span class="badge" style="background: #e0e7ff; color: #3730a3;">Crear</span> ' : ''}
  ${o.puedeAdjuntarDocumentos ? '<span class="badge" style="background: #fef3c7; color: #92400e;">Adjuntar</span> ' : ''}
@@ -1104,17 +1092,17 @@ async function guardarNuevoOperador() {
  throw new Error(msg);
  }
 
- alert(' Operador nominativo designado exitosamente.');
+ alert('Operador nominativo designado exitosamente.');
  cerrarFormNuevoOperador();
  buscarCuentaPorDocumento();
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- MÓDULO DE EVALUACIÓN DE ZONIFICACIÓN (M07 - I06)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ MÓDULO DE EVALUACIÓN DE ZONIFICACIÓN
+ ========================================================================== */
 
 function abrirBandejaZonificacion() {
  const primerExp = prompt('Ingrese el ID (UUID) del expediente a evaluar zonificación:');
@@ -1168,17 +1156,17 @@ async function guardarEvaluacionZonificacion() {
  throw new Error(msg);
  }
 
- alert(' Evaluación técnica de zonificación registrada exitosamente.');
+ alert('Evaluación técnica de zonificación registrada exitosamente.');
  cerrarModal('modalZonificacionI06');
  cargarExpedientes();
  } catch (err) {
- alert(' ' + err.message);
+ alert(err.message);
  }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- M08: EVALUACIÓN ADMINISTRATIVA, CHECKLIST E INFORMES TÉCNICOS (I07)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ EVALUACIÓN ADMINISTRATIVA, CHECKLIST E INFORMES TÉCNICOS
+ ========================================================================== */
 
 const API_EVAL = `${BACKEND_BASE}/api/evaluaciones-administrativas`;
 let currentChecklistExpedienteId = null;
@@ -1273,7 +1261,7 @@ async function cargarBandejaEvaluacion() {
  <td>${zonBadge}</td>
  <td>
  <span class="status-badge" style="background:#ede9fe; color:#5b21b6;">${item.nivelRiesgoDeclarado || '-'}</span>
- <div class="hint">${item.sustentoItsePresente ? ' Sustento' : ' Sin sustento'}</div>
+ <div class="hint">${item.sustentoItsePresente ? 'Con sustento' : 'Sin sustento'}</div>
  </td>
  <td>${item.observacionesPendientes > 0 ? `<span style="color:var(--danger); font-weight:bold;">${item.observacionesPendientes}</span>` : '0'}</td>
  <td>${alertaBadge}</td>
@@ -1323,12 +1311,12 @@ async function verChecklistIntegral(expedienteId) {
  resumenBox.style.background = '#d1fae5';
  resumenBox.style.color = '#065f46';
  resumenBox.style.border = '1px solid #a7f3d0';
- resumenBox.innerHTML = ` <strong>EXPEDIENTE APTO PARA INFORME FAVORABLE:</strong> Todos los recaudos, pagos SAT, zonificación y sustento ITSE se encuentran conformes.`;
+ resumenBox.innerHTML = `<strong>EXPEDIENTE APTO PARA INFORME FAVORABLE:</strong> Todos los recaudos, pagos SAT, zonificación y sustento ITSE se encuentran conformes.`;
  } else {
  resumenBox.style.background = '#fee2e2';
  resumenBox.style.color = '#991b1b';
  resumenBox.style.border = '1px solid #fecaca';
- resumenBox.innerHTML = ` <strong>EXPEDIENTE NO APTO PARA INFORME FAVORABLE:</strong> ${data.motivoBloqueo || 'Presenta observaciones o requisitos pendientes'}`;
+ resumenBox.innerHTML = `<strong>EXPEDIENTE NO APTO PARA INFORME FAVORABLE:</strong> ${data.motivoBloqueo || 'Presenta observaciones o requisitos pendientes'}`;
  }
 
  tbody.innerHTML = (data.items || []).map(it => {
@@ -1402,11 +1390,11 @@ async function guardarInformeAdministrativo() {
  }
 
  const data = await res.json();
- alert(` Informe Administrativo N° ${data.numeroInforme} guardado en estado ${data.estado}.`);
+ alert(`Informe Administrativo N° ${data.numeroInforme} guardado en estado ${data.estado}.`);
  cerrarModal('modalElaborarInformeI07');
  cargarBandejaEvaluacion();
  } catch (err) {
- alert(` No se pudo guardar el informe:\n${err.message}`);
+ alert(`No se pudo guardar el informe:\n${err.message}`);
  }
 }
 
@@ -1484,7 +1472,8 @@ async function ejecutarTransicionInforme(accion) {
  let body = null;
 
  if (accion === 'visar') {
- body = JSON.stringify({ visado: true, observacionesVisado: 'Informe visado conforme por el revisor.' });
+ url = `${API_EVAL}/informes/${currentGestionInformeId}/revisar`;
+ body = JSON.stringify({ visado: true, observacionesRevision: 'Informe visado conforme por el revisor.' });
  }
 
  const res = await fetchConAuth(url, {
@@ -1498,11 +1487,11 @@ async function ejecutarTransicionInforme(accion) {
  throw new Error(err.message || `Error en la acción ${accion}`);
  }
 
- alert(` Operación '${accion}' realizada exitosamente.`);
+ alert(`Operación '${accion}' realizada exitosamente.`);
  verGestionInforme(document.getElementById('gestionExpedienteId').value, currentGestionInformeId);
  cargarBandejaEvaluacion();
  } catch (err) {
- alert(` Error al ejecutar acción:\n${err.message}`);
+ alert(`Error al ejecutar acción:\n${err.message}`);
  }
 }
 
@@ -1511,10 +1500,10 @@ async function abrirSubModalDevolver() {
  if (!motivo || !motivo.trim()) return;
 
  try {
- const res = await fetchConAuth(`${API_EVAL}/informes/${currentGestionInformeId}/devolver`, {
+ const res = await fetchConAuth(`${API_EVAL}/informes/${currentGestionInformeId}/revisar`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ motivoDevolucion: motivo.trim() })
+ body: JSON.stringify({ visado: false, observacionesRevision: motivo.trim() })
  });
 
  if (!res.ok) {
@@ -1522,11 +1511,11 @@ async function abrirSubModalDevolver() {
  throw new Error(err.message || 'Error al devolver informe');
  }
 
- alert(' Informe devuelto y puesto en estado OBSERVADO.');
+ alert('Informe devuelto y puesto en estado OBSERVADO.');
  verGestionInforme(document.getElementById('gestionExpedienteId').value, currentGestionInformeId);
  cargarBandejaEvaluacion();
  } catch (err) {
- alert(` ${err.message}`);
+ alert(err.message);
  }
 }
 
@@ -1546,12 +1535,12 @@ async function abrirSubModalAprobar() {
  throw new Error(err.message || 'Error al aprobar informe');
  }
 
- alert(' Informe APROBADO por funcionario competente. El expediente ha pasado al estado APTO_PARA_RESOLUCION.');
+ alert('Informe APROBADO por funcionario competente. El expediente ha pasado al estado APTO_PARA_RESOLUCION.');
  verGestionInforme(document.getElementById('gestionExpedienteId').value, currentGestionInformeId);
  cargarBandejaEvaluacion();
  cargarExpedientes();
  } catch (err) {
- alert(` No se pudo aprobar el informe:\n${err.message}`);
+ alert(`No se pudo aprobar el informe:\n${err.message}`);
  }
 }
 
@@ -1575,13 +1564,13 @@ async function descargarInformePreliminarPdf() {
  a.remove();
  window.URL.revokeObjectURL(url);
  } catch (err) {
- alert(` Error al descargar PDF preliminar:\n${err.message}`);
+ alert(`Error al descargar PDF preliminar:\n${err.message}`);
  }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- M09: RESOLUCIONES ADMINISTRATIVAS Y LICENCIAS OFICIALES (I08)
- ══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================================
+ RESOLUCIONES ADMINISTRATIVAS Y LICENCIAS OFICIALES
+ ========================================================================== */
 
 const API_RESOLUCIONES = `${BACKEND_BASE}/api/resoluciones`;
 const API_LICENCIAS = `${BACKEND_BASE}/api/licencias`;
@@ -1657,12 +1646,12 @@ async function cargarBandejaResoluciones() {
  let acciones = '';
  if (!resData) {
  if (exp.estado === 'APTO_PARA_RESOLUCION') {
- acciones += `<button class="btn btn-primary btn-sm" onclick="abrirModalPrepararResolucion('${exp.id}', '${exp.numeroTramite}', '${exp.nombreTitular.replace(/'/g, "\\'")}')"> Formular Resolución</button>`;
+ acciones += `<button class="btn btn-primary btn-sm" onclick="abrirModalPrepararResolucion('${exp.id}', '${exp.numeroTramite}', '${exp.nombreTitular.replace(/'/g, "\\'")}')">Formular Resolución</button>`;
  } else {
  acciones += `<span class="hint" style="color:var(--text-muted);">Requiere Informe Aprobado</span>`;
  }
  } else {
- acciones += `<button class="btn btn-secondary btn-sm" onclick="verGestionResolucion('${resData.id}', '${exp.id}')"> Gestionar (${resData.numeroResolucion})</button>`;
+ acciones += `<button class="btn btn-secondary btn-sm" onclick="verGestionResolucion('${resData.id}', '${exp.id}')">Gestionar (${resData.numeroResolucion})</button>`;
  }
 
  return `
@@ -1724,12 +1713,12 @@ async function guardarBorradorResolucion() {
  }
 
  const data = await res.json();
- alert(` Borrador de Resolución creado exitosamente con número: ${data.numeroResolucion}`);
+ alert(`Borrador de Resolución creado exitosamente con número: ${data.numeroResolucion}`);
  cerrarModal('modalPrepararResolucionI08');
  cargarBandejaResoluciones();
  verGestionResolucion(data.id, expedienteId);
  } catch (err) {
- alert(` No se pudo crear la resolución:\n${err.message}`);
+ alert(`No se pudo crear la resolución:\n${err.message}`);
  }
 }
 
@@ -1793,12 +1782,12 @@ async function verGestionResolucion(resolucionId, expedienteId) {
  alertaFirmaBox.style.display = 'block';
  alertaFirmaBox.style.background = '#fef3c7';
  alertaFirmaBox.style.color = '#92400e';
- alertaFirmaBox.innerHTML = ' <strong>Salvaguarda Criptográfica (Ley N° 27269):</strong> La resolución se encuentra aprobada administrativamente pero requiere la firma digital de la autoridad mediante el proveedor institucional PKI. Si el servicio no está configurado, la emisión oficial de licencia queda suspendida por mandato legal.';
+ alertaFirmaBox.innerHTML = '<strong>Salvaguarda Criptográfica (Ley N° 27269):</strong> La resolución se encuentra aprobada administrativamente pero requiere la firma digital de la autoridad mediante el proveedor institucional PKI. Si el servicio no está configurado, la emisión oficial de licencia queda suspendida por mandato legal.';
  } else if (r.estadoResolucion === 'FIRMADA') {
  alertaFirmaBox.style.display = 'block';
  alertaFirmaBox.style.background = '#d1fae5';
  alertaFirmaBox.style.color = '#065f46';
- alertaFirmaBox.innerHTML = ' <strong>Firma Digital Verificada:</strong> El documento cuenta con firma digital institucional y hash criptográfico auditado. Habilitado para la emisión de la Licencia Oficial de Funcionamiento.';
+ alertaFirmaBox.innerHTML = '<strong>Firma Digital Verificada:</strong> El documento cuenta con firma digital institucional y hash criptográfico auditado. Habilitado para la emisión de la Licencia Oficial de Funcionamiento.';
  } else {
  alertaFirmaBox.style.display = 'none';
  }
@@ -1844,12 +1833,12 @@ async function aprobarResolucionGerencial() {
  throw new Error(err.message || 'Error al aprobar resolución');
  }
 
- alert(' Resolución APROBADA formalmente. Ha pasado al estado APROBADA_PENDIENTE_FIRMA.');
+ alert('Resolución APROBADA formalmente. Ha pasado al estado APROBADA_PENDIENTE_FIRMA.');
  verGestionResolucion(currentGestionResolucionId, currentGestionResolucionExpedienteId);
  cargarBandejaResoluciones();
  sugerirSiguientePaso('btnAccionResoluciones');
  } catch (err) {
- alert(` No se pudo aprobar la resolución:\n${err.message}`);
+ alert(`No se pudo aprobar la resolución:\n${err.message}`);
  }
 }
 
@@ -1869,11 +1858,11 @@ async function solicitarFirmaDigital() {
  throw new Error(err.message || 'Error al solicitar firma digital');
  }
 
- alert(' Firma Digital institucional aplicada exitosamente.');
+ alert('Firma Digital institucional aplicada exitosamente.');
  verGestionResolucion(currentGestionResolucionId, currentGestionResolucionExpedienteId);
  cargarBandejaResoluciones();
  } catch (err) {
- alert(` Resultado de Firma Digital:\n${err.message}`);
+ alert(`Resultado de Firma Digital:\n${err.message}`);
  verGestionResolucion(currentGestionResolucionId, currentGestionResolucionExpedienteId);
  }
 }
@@ -1895,7 +1884,7 @@ async function descargarResolucionPdf() {
  a.remove();
  window.URL.revokeObjectURL(url);
  } catch (err) {
- alert(` Error al descargar PDF de resolución:\n${err.message}`);
+ alert(`Error al descargar PDF de resolución:\n${err.message}`);
  }
 }
 
@@ -1919,12 +1908,12 @@ async function abrirSubModalEmitirLicencia() {
  }
 
  const data = await res.json();
- alert(` ¡Licencia de Funcionamiento N° ${data.numeroLicencia} emitida exitosamente!\nExpediente APROBADO y código QR generado: ${data.codigoVerificacionQr.substring(0,12)}...`);
+ alert(`Licencia de Funcionamiento N° ${data.numeroLicencia} emitida exitosamente.\nExpediente APROBADO y código QR generado: ${data.codigoVerificacionQr.substring(0,12)}...`);
  verGestionResolucion(currentGestionResolucionId, currentGestionResolucionExpedienteId);
  cargarBandejaResoluciones();
  cargarExpedientes();
  } catch (err) {
- alert(` No se pudo emitir la licencia:\n${err.message}`);
+ alert(`No se pudo emitir la licencia:\n${err.message}`);
  }
 }
 
@@ -1945,7 +1934,7 @@ async function descargarLicenciaOficialPdf() {
  a.remove();
  window.URL.revokeObjectURL(url);
  } catch (err) {
- alert(` Error al descargar certificado de licencia:\n${err.message}`);
+ alert(`Error al descargar certificado de licencia:\n${err.message}`);
  }
 }
 
@@ -1967,7 +1956,7 @@ async function abrirModalAdminPlantillas() {
 async function cargarPlantillasAdmin() {
  const tbody = document.getElementById('tablaPlantillasBody');
  if (!tbody) return;
- tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 1.5rem;">⏳ Cargando plantillas documentales oficiales...</td></tr>';
+ tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 1.5rem;">Cargando plantillas documentales oficiales...</td></tr>';
 
  try {
  const res = await fetchConAuth('/api/plantillas-documentales');
@@ -1975,7 +1964,7 @@ async function cargarPlantillasAdmin() {
  plantillasAdminCache = await res.json();
  renderizarTablaPlantillas(plantillasAdminCache);
  } catch (err) {
- tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger); padding: 1.5rem;"> Error: ${err.message}</td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger); padding: 1.5rem;">Error: ${err.message}</td></tr>`;
  }
 }
 
@@ -2019,10 +2008,10 @@ function renderizarTablaPlantillas(lista) {
  <td style="font-size: 0.8rem;">${fecha}</td>
  <td>
  <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
- <button class="btn btn-secondary btn-sm" onclick="previsualizarPlantillaInterno('${p.codigo}', '${p.nombre}')" title="Previsualizar PDF en visor"></button>
- <button class="btn btn-secondary btn-sm" onclick="descargarPlantillaVigenteInterno('${p.codigo}', '${p.nombreArchivo}')" title="Descargar PDF vigente">⬇</button>
- <button class="btn btn-primary btn-sm" onclick="abrirModalSustituirPlantilla('${p.codigo}', '${p.nombre}')" title="Sustituir por nueva versión"> Cargar</button>
- <button class="btn btn-secondary btn-sm" onclick="abrirHistorialPlantilla('${p.codigo}', '${p.nombre}')" title="Historial inmutable"> Historial (${p.totalVersionesHistoricas || 1})</button>
+ <button class="btn btn-secondary btn-sm" onclick="previsualizarPlantillaInterno('${p.codigo}', '${p.nombre}')" title="Previsualizar PDF en visor">Ver</button>
+ <button class="btn btn-secondary btn-sm" onclick="descargarPlantillaVigenteInterno('${p.codigo}', '${p.nombreArchivo}')" title="Descargar PDF vigente">Descargar</button>
+ <button class="btn btn-primary btn-sm" onclick="abrirModalSustituirPlantilla('${p.codigo}', '${p.nombre}')" title="Sustituir por nueva versión">Cargar</button>
+ <button class="btn btn-secondary btn-sm" onclick="abrirHistorialPlantilla('${p.codigo}', '${p.nombre}')" title="Historial inmutable">Historial (${p.totalVersionesHistoricas || 1})</button>
  </div>
  </td>
  </tr>
@@ -2052,7 +2041,7 @@ async function alSeleccionarPdfSustituir(input) {
  }
 
  if (!file.name.toLowerCase().endsWith('.pdf')) {
- alert(' Únicamente se permiten archivos en formato PDF.');
+ alert('Únicamente se permiten archivos en formato PDF.');
  input.value = '';
  infoBox.style.display = 'none';
  return;
@@ -2063,7 +2052,7 @@ async function alSeleccionarPdfSustituir(input) {
 
  // Validación de cabecera mágica auténtica: %PDF- (0x25 0x50 0x44 0x46 0x2D)
  if (bytes.length < 5 || bytes[0] !== 0x25 || bytes[1] !== 0x50 || bytes[2] !== 0x44 || bytes[3] !== 0x46 || bytes[4] !== 0x2D) {
- alert(' El archivo seleccionado no es un PDF auténtico (cabecera corrupta o inválida).');
+ alert('El archivo seleccionado no es un PDF auténtico (cabecera corrupta o inválida).');
  input.value = '';
  infoBox.style.display = 'none';
  return;
@@ -2104,7 +2093,7 @@ async function ejecutarSustitucionPlantilla() {
 
  const btn = document.getElementById('btnEjecutarSustituir');
  btn.disabled = true;
- btn.innerHTML = '⏳ Publicando nueva versión...';
+ btn.innerHTML = 'Publicando nueva versión...';
 
  try {
  const res = await fetchConAuth(`/api/plantillas-documentales/${codigo}/sustituir`, {
@@ -2123,11 +2112,11 @@ async function ejecutarSustitucionPlantilla() {
  }
 
  const actualizada = await res.json();
- alert(` ¡Plantilla ${codigo} sustituida exitosamente!\nNueva versión vigente: ${actualizada.versionTexto}\nHash SHA-256: ${actualizada.hashSha256}`);
+ alert(`Plantilla ${codigo} sustituida exitosamente.\nNueva versión vigente: ${actualizada.versionTexto}\nHash SHA-256: ${actualizada.hashSha256}`);
  cerrarModal('modalSustituirPlantilla');
  await cargarPlantillasAdmin();
  } catch (err) {
- alert(` No se pudo sustituir la plantilla:\n${err.message}`);
+ alert(`No se pudo sustituir la plantilla:\n${err.message}`);
  } finally {
  btn.disabled = false;
  btn.innerHTML = 'Publicar Nueva Versión';
@@ -2138,7 +2127,7 @@ async function abrirHistorialPlantilla(codigo, nombre) {
  document.getElementById('txtHistorialCodigo').value = codigo;
  document.getElementById('lblHistorialSubtitulo').textContent = `${nombre} (${codigo})`;
  const tbody = document.getElementById('tablaHistorialBody');
- tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 1rem;">⏳ Cargando historial inmutable...</td></tr>';
+ tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 1rem;">Cargando historial inmutable...</td></tr>';
 
  document.getElementById('modalHistorialPlantilla').style.display = 'flex';
 
@@ -2160,7 +2149,7 @@ async function abrirHistorialPlantilla(codigo, nombre) {
  
  const botonRestaurar = v.esVersionVigente
  ? '<span style="font-size: 0.75rem; color: #94a3b8;">Activa</span>'
- : `<button class="btn btn-warning btn-sm" onclick="restaurarVersionPlantilla('${codigo}', ${v.version})" title="Restaurar creando nueva versión"> Restaurar</button>`;
+ : `<button class="btn btn-warning btn-sm" onclick="restaurarVersionPlantilla('${codigo}', ${v.version})" title="Restaurar creando nueva versión">Restaurar</button>`;
 
  return `
  <tr>
@@ -2168,11 +2157,11 @@ async function abrirHistorialPlantilla(codigo, nombre) {
  <td style="font-size: 0.8rem;">${fecha}</td>
  <td>${v.creadoPor || 'SISTEMA'}</td>
  <td style="max-width: 250px; font-size: 0.8rem;">${v.motivoCambio || '-'}</td>
- <td><code title="${v.hashSha256}" style="cursor: pointer; color: #475569;" onclick="copiarAlPortapapeles('${v.hashSha256}')">${v.hashSha256 ? v.hashSha256.substring(0, 8) + '...' : ''} </code></td>
+ <td><code title="${v.hashSha256}" style="cursor: pointer; color: #475569;" onclick="copiarAlPortapapeles('${v.hashSha256}')">${v.hashSha256 ? v.hashSha256.substring(0, 8) + '...' : ''}</code></td>
  <td>${badgeEstado}</td>
  <td>
  <div style="display: flex; gap: 0.35rem;">
- <button class="btn btn-secondary btn-sm" onclick="descargarVersionHistoricaInterno('${codigo}', ${v.version})" title="Descargar copia exacta histórica">⬇</button>
+ <button class="btn btn-secondary btn-sm" onclick="descargarVersionHistoricaInterno('${codigo}', ${v.version})" title="Descargar copia exacta histórica">Descargar</button>
  ${botonRestaurar}
  </div>
  </td>
@@ -2180,7 +2169,7 @@ async function abrirHistorialPlantilla(codigo, nombre) {
  `;
  }).join('');
  } catch (err) {
- tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--danger);"> Error: ${err.message}</td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--danger);">Error: ${err.message}</td></tr>`;
  }
 }
 
@@ -2204,18 +2193,18 @@ async function restaurarVersionPlantilla(codigo, version) {
  }
 
  const nueva = await res.json();
- alert(` ¡Versión restaurada exitosamente!\nSe ha generado la nueva versión vigente: ${nueva.versionTexto}`);
+ alert(`Versión restaurada exitosamente.\nSe ha generado la nueva versión vigente: ${nueva.versionTexto}`);
  cerrarModal('modalHistorialPlantilla');
  await cargarPlantillasAdmin();
  } catch (err) {
- alert(` No se pudo restaurar la versión:\n${err.message}`);
+ alert(`No se pudo restaurar la versión:\n${err.message}`);
  }
 }
 
 async function previsualizarPlantillaInterno(codigo, nombre) {
  const modal = document.getElementById('modalPreviewPlantillaInterno');
  const iframe = document.getElementById('iframePreviewInterno');
- document.getElementById('lblPreviewInternoTitulo').textContent = ` Previsualización Oficial: ${nombre} (${codigo})`;
+ document.getElementById('lblPreviewInternoTitulo').textContent = `Previsualización Oficial: ${nombre} (${codigo})`;
 
  iframe.src = `/api/plantillas-documentales/${codigo}/descargar`;
  modal.style.display = 'flex';
@@ -2239,7 +2228,7 @@ async function descargarVersionHistoricaInterno(codigo, version) {
  a.remove();
  window.URL.revokeObjectURL(url);
  } catch (err) {
- alert(` Error al descargar versión histórica: ${err.message}`);
+ alert(`Error al descargar versión histórica: ${err.message}`);
  }
 }
 

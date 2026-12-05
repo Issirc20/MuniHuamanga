@@ -1,17 +1,16 @@
-﻿/**
- * portal-ciudadano.js — Fase C.1: Integración Completa del Portal Ciudadano V2
- * 
- * Flujo desacoplado:
+/**
+ * portal-ciudadano.js - Integración del Portal del Administrado
+ *
  * M01: Autenticación Ciudadana y Cuentas de Administrados
  * M02: Establecimientos Comerciales y Ubicación Geográfica (Leaflet)
  * M03: Solicitud, Borradores preliminares y Validación de Requisitos
  * M04: Carga Documental Segura y Cálculo SHA-256
  * M06: Presentación Formal Atómica e Inmutable (EXP-YYYY-XXXXX)
- * 
+ *
  * Ley N° 28976 / TUO D.S. N° 046-2017-PCM / Ley N° 27444 LPAG / Ley N° 29733
  */
 
-// ─── Endpoints REST del Backend ──────────────────────────────────────────────
+// Endpoints REST del Backend
 const API_AUTH = '/api/auth';
 const API_CUENTAS = '/api/cuentas';
 const API_ESTABLECIMIENTOS = '/api/establecimientos';
@@ -19,10 +18,11 @@ const API_BORRADORES = '/api/borradores';
 const API_EXPEDIENTES = '/api/expedientes';
 const API_FORMULARIOS = '/api/formularios';
 
-// ─── Estado global del portal ciudadano ──────────────────────────────────────
+// Estado global del portal ciudadano
 let state = {
- usuario: null, // { username, nombreCompleto, email, rol, ... }
- cuenta: null, // { id, numeroDocumento, razonSocialONombre, email, ... }
+ usuario: null,
+ cuenta: null,
+ cuentaActivaId: null,
  token: null, // JWT Bearer token
  pasoActual: 1,
  totalPasos: 4,
@@ -157,22 +157,72 @@ function getAuthHeaders() {
  return headers;
 }
 
+function extraerMensajeError(err, fallback) {
+ if (!err || typeof err !== 'object') return fallback;
+ if (err.detalles && typeof err.detalles === 'object') {
+ const lista = Object.values(err.detalles).filter(Boolean);
+ if (lista.length > 0) return lista.join(' ');
+ }
+ return err.message || err.mensaje || err.detail || err.error || fallback;
+}
+
 async function recuperarCuentaDeUsuario(username) {
+ if (!state.token) return null;
  try {
- const res = await fetch(`${API_CUENTAS}/documento/${username}`, {
+ let cuentaId = state.usuario?.representaciones?.[0]?.cuentaId
+ || state.cuentaActivaId
+ || localStorage.getItem('jwt_cuenta_id');
+
+ if (!cuentaId) {
+ const resMe = await fetch(`${API_AUTH}/me`, {
  headers: getAuthHeaders()
  });
- if (res.ok) {
+ if (resMe.ok) {
+ const perfil = await resMe.json();
+ if (state.usuario) {
+ state.usuario.representaciones = perfil.representaciones || [];
+ localStorage.setItem('jwt_usuario', JSON.stringify(state.usuario));
+ }
+ cuentaId = perfil.representaciones?.[0]?.cuentaId || null;
+ }
+ }
+
+ let res = null;
+ if (cuentaId) {
+ res = await fetch(`${API_CUENTAS}/${cuentaId}`, {
+ headers: getAuthHeaders()
+ });
+ } else if (username && state.usuario?.rol === 'ROLE_FUNCIONARIO_LICENCIAS') {
+ res = await fetch(`${API_CUENTAS}/documento/${username}`, {
+ headers: getAuthHeaders()
+ });
+ }
+
+ if (res && res.ok) {
  state.cuenta = await res.json();
+ state.cuentaActivaId = state.cuenta.id;
  localStorage.setItem('jwt_cuenta_id', state.cuenta.id);
+
+ // Completar datos del Paso 1 con la cuenta oficial recuperada
+ const txtTitular = document.getElementById('nombreTitular');
+ const txtDoc = document.getElementById('documentoIdentidad');
+ const txtTel = document.getElementById('telefono');
+ const txtEmail = document.getElementById('correoElectronico');
+ if (txtTitular && !txtTitular.value) txtTitular.value = state.cuenta.razonSocialONombre || '';
+ if (txtDoc && !txtDoc.value) txtDoc.value = state.cuenta.numeroDocumento || '';
+ if (txtTel && !txtTel.value && state.cuenta.telefono) txtTel.value = state.cuenta.telefono;
+ if (txtEmail && !txtEmail.value && state.cuenta.email) txtEmail.value = state.cuenta.email;
+
  cargarEstablecimientosDeCuenta();
  cargarMisBorradores();
- } else {
- console.warn('No se pudo recuperar la cuenta por documento:', res.status);
+ return state.cuenta;
+ } else if (res) {
+ console.warn('No se pudo recuperar la cuenta del administrado:', res.status);
  }
  } catch (err) {
  console.warn('Error de red al recuperar cuenta:', err);
  }
+ return null;
 }
 
 // Modales de autenticación
@@ -201,7 +251,7 @@ async function ejecutarLoginCiudadano() {
 
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
- throw new Error(err.message || 'Credenciales inválidas. Verifique su número de documento o contraseña.');
+ throw new Error(extraerMensajeError(err, 'Credenciales inválidas. Verifique su número de documento o contraseña.'));
  }
 
  const data = await res.json();
@@ -211,8 +261,16 @@ async function ejecutarLoginCiudadano() {
  username: data.username,
  nombreCompleto: data.nombreCompleto,
  email: data.email,
- rol: data.rol
+ rol: data.rol,
+ representaciones: data.representaciones || []
  };
+ state.cuenta = null;
+ state.cuentaActivaId = data.representaciones?.[0]?.cuentaId || null;
+ if (state.cuentaActivaId) {
+ localStorage.setItem('jwt_cuenta_id', state.cuentaActivaId);
+ } else {
+ localStorage.removeItem('jwt_cuenta_id');
+ }
 
  localStorage.setItem('jwt_token', data.token);
  localStorage.setItem('jwt_usuario', JSON.stringify(state.usuario));
@@ -261,8 +319,8 @@ async function ejecutarRegistroCuenta() {
  return toast('Por favor complete todos los campos obligatorios (*).', 'warning');
  }
 
- if (password.length < 6) {
- return toast('La contraseña debe tener al menos 6 caracteres.', 'warning');
+ if (password.length < 10 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+ return toast('La contraseña debe tener al menos 10 caracteres, incluyendo mayúscula, minúscula y un dígito.', 'warning');
  }
 
  if (password !== passwordConfirm) {
@@ -289,7 +347,7 @@ async function ejecutarRegistroCuenta() {
 
  if (!res.ok) {
  const err = await res.json().catch(() => ({}));
- throw new Error(err.message || `Error HTTP ${res.status} al crear cuenta.`);
+ throw new Error(extraerMensajeError(err, `Error HTTP ${res.status} al crear cuenta.`));
  }
 
  const cuentaCreada = await res.json();
@@ -315,6 +373,7 @@ function cerrarSesionCiudadana() {
  state.token = null;
  state.usuario = null;
  state.cuenta = null;
+ state.cuentaActivaId = null;
  state.borradorId = null;
  state.establecimientoId = null;
 
@@ -378,14 +437,15 @@ async function cargarMisReclamaciones() {
  const tbody = document.getElementById('tablaMisReclamacionesBody');
  if (!tbody) return;
 
- if (!state.cuentaActivaId) {
+ const cuentaId = (state.cuenta && state.cuenta.id) || state.cuentaActivaId || localStorage.getItem('jwt_cuenta_id');
+ if (!cuentaId) {
  tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Inicie sesión con su cuenta para consultar su historial de reclamaciones.</td></tr>';
  return;
  }
 
  tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Cargando reclamaciones registradas...</td></tr>';
  try {
- const res = await fetch(`/api/expedientes/reclamaciones/cuenta/${state.cuentaActivaId}`, {
+ const res = await fetch(`/api/expedientes/reclamaciones/cuenta/${cuentaId}`, {
  headers: getAuthHeaders()
  });
  if (!res.ok) {
@@ -425,7 +485,8 @@ async function enviarReclamacionCiudadana(e) {
  const resBox = document.getElementById('resultadoReclamacionBox');
  const resMsg = document.getElementById('resultadoReclamacionMsg');
 
- if (!state.cuentaActivaId) {
+ const cuentaId = (state.cuenta && state.cuenta.id) || state.cuentaActivaId || localStorage.getItem('jwt_cuenta_id');
+ if (!cuentaId) {
  toast('Debe iniciar sesión para registrar una reclamación formal.', 'warning');
  abrirModalLoginCiudadano();
  return;
@@ -455,7 +516,7 @@ async function enviarReclamacionCiudadana(e) {
  'Content-Type': 'application/json'
  },
  body: JSON.stringify({
- cuentaId: state.cuentaActivaId,
+ cuentaId: cuentaId,
  evidenciaTitularidad: evidencia,
  motivo: motivo
  })
@@ -538,8 +599,16 @@ function actualizarStepper(pasoNuevo) {
 
 async function validarYAvanzarPaso(paso) {
  if (paso === 1) {
- if (!state.token || !state.cuenta) {
+ if (!state.token) {
  toast('Para registrar una solicitud formal debe iniciar sesión en el portal.', 'warning');
+ abrirModalLoginCiudadano();
+ return false;
+ }
+ if (!state.cuenta) {
+ await recuperarCuentaDeUsuario(state.usuario?.username);
+ }
+ if (!state.cuenta) {
+ toast('No se encontró una cuenta de administrado asociada a esta sesión. Inicie sesión con una cuenta ciudadana (DNI o RUC).', 'warning');
  abrirModalLoginCiudadano();
  return false;
  }
@@ -578,11 +647,11 @@ async function validarYAvanzarPaso(paso) {
  try {
  await asegurarEstablecimientoYBorrador();
  btnSig2.disabled = false;
- btnSig2.innerHTML = 'Siguiente: Documentación y Requisitos →';
+ btnSig2.innerHTML = 'Siguiente: Documentación y Requisitos';
  return true;
  } catch (err) {
  btnSig2.disabled = false;
- btnSig2.innerHTML = 'Siguiente: Documentación y Requisitos →';
+ btnSig2.innerHTML = 'Siguiente: Documentación y Requisitos';
  toast('Error al registrar borrador: ' + err.message, 'error');
  return false;
  }
@@ -674,13 +743,11 @@ function alCambiarArea() {
  const area = parseFloat(document.getElementById('areaMetrosCuadrados').value) || 0;
  const hint = document.getElementById('hintNivelRiesgoEstimado');
  if (area >= 500) {
- hint.textContent = 'Riesgo Alto / Muy Alto estimado (Requiere ITSE Previa antes de abrir)';
+ hint.textContent = 'Riesgo Alto / Muy Alto estimado (Requiere ITSE Previa antes de operar)';
  hint.style.color = '#dc2626';
- document.getElementById('selModalidadTramite').value = 'SA_ITSE_PREVIA';
  } else {
  hint.textContent = 'Riesgo Bajo / Medio estimado (Inspección ITSE Posterior)';
  hint.style.color = '#d97706';
- document.getElementById('selModalidadTramite').value = 'SA_ITSE_POSTERIOR';
  }
 }
 
@@ -706,7 +773,7 @@ function poblarSelectEstablecimientos() {
  state.establecimientosPrevios.forEach(est => {
  const opt = document.createElement('option');
  opt.value = est.id;
- opt.textContent = `${est.nombreComercial} — ${est.direccion} (${est.areaMetrosCuadrados} m²)`;
+ opt.textContent = `${est.nombreComercial} - ${est.direccion} (${est.areaMetrosCuadrados} m²)`;
  sel.appendChild(opt);
  });
 }
@@ -776,7 +843,7 @@ async function asegurarEstablecimientoYBorrador() {
 
  if (!resEst.ok) {
  const err = await resEst.json().catch(() => ({}));
- throw new Error(err.message || 'Error al registrar establecimiento comercial');
+ throw new Error(extraerMensajeError(err, 'Error al registrar establecimiento comercial'));
  }
 
  const estCreado = await resEst.json();
@@ -812,7 +879,7 @@ async function asegurarEstablecimientoYBorrador() {
 
  if (!resBorr.ok) {
  const err = await resBorr.json().catch(() => ({}));
- throw new Error(err.message || 'Error al crear borrador de solicitud');
+ throw new Error(extraerMensajeError(err, 'Error al crear borrador de solicitud'));
  }
 
  const borrador = await resBorr.json();
@@ -925,7 +992,7 @@ async function procesarArchivo(file) {
 
  progresoBox.style.display = 'block';
  barProgreso.style.width = '25%';
- txtPorcentaje.textContent = '25% — Calculando SHA-256...';
+ txtPorcentaje.textContent = '25% | Calculando firma criptográfica SHA-256...';
 
  try {
  const arrayBuffer = await file.arrayBuffer();
@@ -936,7 +1003,7 @@ async function procesarArchivo(file) {
  const sha256Hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
  barProgreso.style.width = '60%';
- txtPorcentaje.textContent = '60% — Codificando Base64...';
+ txtPorcentaje.textContent = '60% | Preparando contenido del documento...';
 
  // 2. Convertir a Base64
  let binary = '';
@@ -948,7 +1015,7 @@ async function procesarArchivo(file) {
  const base64 = window.btoa(binary);
 
  barProgreso.style.width = '85%';
- txtPorcentaje.textContent = '85% — Enviando al servidor seguro...';
+ txtPorcentaje.textContent = '85% | Enviando al repositorio institucional...';
 
  const payload = {
  tipoDocumento: tipoDocumento,
@@ -970,7 +1037,7 @@ async function procesarArchivo(file) {
  }
 
  barProgreso.style.width = '100%';
- txtPorcentaje.textContent = '100% — Documento recibido y asegurado';
+ txtPorcentaje.textContent = '100% | Documento registrado correctamente';
 
  setTimeout(() => { progresoBox.style.display = 'none'; }, 1000);
 
@@ -1016,6 +1083,7 @@ async function cargarDocumentosBorrador() {
  </div>
  <div>
  <button type="button" class="btn btn-secondary btn-sm" onclick="eliminarDocumentoBorrador('${d.id}')" style="color: #dc2626; border-color: #fca5a5; font-size: 0.78rem;">
+ Eliminar
  </button>
  </div>
  </div>
@@ -1129,7 +1197,7 @@ async function presentarSolicitudFormal() {
  const presentarPayload = {
  declaracionJuradaAceptada: true,
  confirmacionPresentacion: true,
- comentarios: 'Presentación formal vía Portal Ciudadano V2 — MuniHuamanga'
+ comentarios: 'Presentación formal en el Portal de Atención al Ciudadano de la Municipalidad Provincial de Huamanga'
  };
 
  try {
@@ -1229,6 +1297,7 @@ async function cargarMisBorradores() {
  <td><span class="badge" style="background: #e0f2fe; color: #0369a1;">${b.estado}</span></td>
  <td>
  <button type="button" class="btn btn-primary btn-sm" onclick="retomarBorrador('${b.id}')" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;">
+ Continuar
  </button>
  </td>
  </tr>
@@ -1307,19 +1376,33 @@ async function cargarMisEstablecimientosTabla() {
 }
 
 // =============================================================================
-// SEGUIMIENTO EN LÍNEA DE EXPEDIENTE (M10, M11, M12)
+// SEGUIMIENTO EN LÍNEA DE EXPEDIENTE
 // =============================================================================
 async function consultarTramite(tramiteManual) {
  const tramite = tramiteManual || valor('inputBuscarTramite') || 'EXP-2026-00101';
+ const digitos = valor('inputBuscarDocDigitos') || '7891';
  if (!tramite) return toast('Por favor ingrese un número de expediente.', 'warning');
 
  try {
- const res = await fetch(`${API_EXPEDIENTES}/tramite/${tramite}`);
- if (!res.ok) {
- throw new Error(`Expediente "${tramite}" no encontrado en el sistema.`);
+ let exp = null;
+ if (state.token) {
+ const resAuth = await fetch(`${API_EXPEDIENTES}/detalle/${encodeURIComponent(tramite)}`, {
+ headers: getAuthHeaders()
+ });
+ if (resAuth.ok) {
+ exp = await resAuth.json();
+ }
  }
 
- const exp = await res.json();
+ if (!exp) {
+ const resPub = await fetch(`${API_EXPEDIENTES}/tramite/${encodeURIComponent(tramite)}?documento=${encodeURIComponent(digitos)}`);
+ if (!resPub.ok) {
+ const err = await resPub.json().catch(() => ({}));
+ throw new Error(err.message || `Expediente "${tramite}" no encontrado o los últimos 4 dígitos del documento no coinciden.`);
+ }
+ exp = await resPub.json();
+ }
+
  mostrarResultadoSeguimiento(exp);
  } catch (err) {
  toast(err.message, 'warning');
@@ -1330,12 +1413,13 @@ function mostrarResultadoSeguimiento(exp) {
  document.getElementById('resultadoConsulta').style.display = 'block';
 
  document.getElementById('resNumeroTramite').textContent = exp.numeroTramite || '-';
- document.getElementById('resTitular').textContent = exp.nombreTitular || '-';
- document.getElementById('resGiro').textContent = exp.giroNegocio || '-';
- document.getElementById('resDireccion').textContent = exp.direccionEstablecimiento || '-';
- document.getElementById('resNivelRiesgo').textContent = exp.nivelRiesgo || '-';
+ document.getElementById('resTitular').textContent = exp.nombreTitular || exp.titularOfuscado || '-';
+ document.getElementById('resGiro').textContent = exp.giroNegocio || exp.giroPrincipal || '-';
+ document.getElementById('resDireccion').textContent = exp.direccionEstablecimiento || exp.distritoEstablecimiento || 'Ayacucho';
+ document.getElementById('resNivelRiesgo').textContent = exp.nivelRiesgo || exp.modalidadTramite || '-';
  document.getElementById('resMontoTasa').textContent = exp.montoTasa ? `S/. ${parseFloat(exp.montoTasa).toFixed(2)}` : 'S/. 154.50';
- document.getElementById('resPlazoRestante').textContent = exp.diasRestantes != null ? `${exp.diasRestantes} días hábiles restantes` : '15 días hábiles';
+ const dias = exp.diasRestantes != null ? exp.diasRestantes : exp.diasHabilesRestantesSla;
+ document.getElementById('resPlazoRestante').textContent = dias != null ? `${dias} días hábiles restantes` : '15 días hábiles';
 
  // Badge de Estado
  const badgeEl = document.getElementById('resEstadoBadge');
@@ -1352,7 +1436,7 @@ function mostrarResultadoSeguimiento(exp) {
  badgeEl.className = 'badge badge-formatos';
  }
 
- // Iluminar línea de tiempo V2
+ // Iluminar línea de tiempo
  ['step-PRESENTADO', 'step-EN_EVALUACION', 'step-APTO_PARA_RESOLUCION', 'step-APROBADO'].forEach(id => {
  const el = document.getElementById(id);
  if (el) el.classList.remove('active', 'completed');
@@ -1381,7 +1465,7 @@ function mostrarResultadoSeguimiento(exp) {
 
  // Ficha Aprobado / QR
  const boxLic = document.getElementById('boxLicenciaAprobada');
- if (exp.estado === 'APROBADO' && exp.codigoLicencia) {
+ if ((exp.estado === 'APROBADO' || exp.estado === 'EMITIDO') && exp.codigoLicencia) {
  boxLic.style.display = 'flex';
  document.getElementById('txtCodigoLicencia').textContent = exp.codigoLicencia;
  if (exp.qrBase64) {
@@ -1402,10 +1486,15 @@ function mostrarResultadoSeguimiento(exp) {
 
  // Documentos descargables
  const btnDj = document.getElementById('btnDescargarDj');
+ if (exp.id) {
  btnDj.href = `/api/formularios/anexo-1/${exp.id}/pdf`;
+ btnDj.style.display = 'inline-flex';
+ } else {
+ btnDj.style.display = 'none';
+ }
 
  const btnLic = document.getElementById('btnDescargarLicencia');
- if (exp.estado === 'APROBADO') {
+ if ((exp.estado === 'APROBADO' || exp.estado === 'EMITIDO') && exp.id) {
  btnLic.style.display = 'inline-flex';
  btnLic.href = `/api/licencias/expediente/${exp.id}/pdf`;
  } else {
@@ -1414,14 +1503,15 @@ function mostrarResultadoSeguimiento(exp) {
 
  // Historial de auditoría
  const tbodyHist = document.getElementById('tablaHistorialBody');
- if (exp.historial && exp.historial.length > 0) {
- tbodyHist.innerHTML = exp.historial.map(h => `
+ const listaHistorial = exp.historial || exp.hitos;
+ if (listaHistorial && listaHistorial.length > 0) {
+ tbodyHist.innerHTML = listaHistorial.map(h => `
  <tr>
- <td>${h.fechaHora ? new Date(h.fechaHora).toLocaleString() : '-'}</td>
+ <td>${(h.fechaHora || h.fecha) ? new Date(h.fechaHora || h.fecha).toLocaleString() : '-'}</td>
  <td>${h.estadoAnterior || '-'}</td>
- <td><strong>${h.estadoNuevo}</strong></td>
+ <td><strong>${h.estadoNuevo || h.estado || '-'}</strong></td>
  <td>${h.usuario || 'SISTEMA'}</td>
- <td>${h.motivo || '-'}</td>
+ <td>${h.motivo || h.descripcionPublica || '-'}</td>
  </tr>
  `).join('');
  } else {
@@ -1448,16 +1538,16 @@ function abrirMesaAyuda(tipo) {
  const body = document.getElementById('mesaAyudaContenido');
 
  if (tipo === 'anexo3') {
- tit.textContent = 'Mesa de Ayuda — Matriz de Riesgo ITSE (Anexo 3)';
+ tit.textContent = 'Mesa de Ayuda: Matriz de Riesgo ITSE (Anexo 3)';
  body.innerHTML = `
  <p>La Matriz de Riesgo clasifica su local según la matriz CENEPRED (D.S. N° 002-2018-PCM):</p>
  <ul>
- <li><strong>Riesgo Bajo / Medio (&lt; 500 m²):</strong> La inspección de seguridad se realiza de forma posterior a la entrega de la licencia.</li>
- <li><strong>Riesgo Alto / Muy Alto (≥ 500 m² o concurrencia masiva):</strong> Requiere inspección técnica previa con emisión de informe favorable antes de la licencia.</li>
+ <li><strong>Riesgo Bajo / Medio (menor a 500 m²):</strong> La inspección de seguridad se realiza de forma posterior a la entrega de la licencia.</li>
+ <li><strong>Riesgo Alto / Muy Alto (500 m² o más, o concurrencia masiva):</strong> Requiere inspección técnica previa con emisión de informe favorable antes de la licencia.</li>
  </ul>
  `;
  } else if (tipo === 'anexo4') {
- tit.textContent = 'Mesa de Ayuda — Declaración de Condiciones de Seguridad (Anexo 4)';
+ tit.textContent = 'Mesa de Ayuda: Declaración de Condiciones de Seguridad (Anexo 4)';
  body.innerHTML = `
  <p>El Anexo 4 certifica que el local cuenta con extintores operativos con carga vigente, luces de emergencia, señalización de evacuación y tablero eléctrico con llaves termomagnéticas y diferenciales.</p>
  `;
@@ -1483,17 +1573,22 @@ async function enviarSubsanacionCiudadana() {
 
  const tramite = valor('inputBuscarTramite');
  try {
- const resExp = await fetch(`${API_EXPEDIENTES}/tramite/${tramite}`);
- if (!resExp.ok) throw new Error('Expediente no encontrado');
+ const resExp = await fetch(`${API_EXPEDIENTES}/detalle/${encodeURIComponent(tramite)}`, {
+ headers: getAuthHeaders()
+ });
+ if (!resExp.ok) throw new Error('Debe iniciar sesión con su cuenta de titular para subsanar observaciones del expediente.');
  const exp = await resExp.json();
 
- const res = await fetch(`${API_EXPEDIENTES}/${exp.id}/subsanar`, {
+ const res = await fetch(`${API_EXPEDIENTES}/${exp.id}/observaciones/subsanar`, {
  method: 'POST',
- headers: { 'Content-Type': 'application/json' },
+ headers: getAuthHeaders(),
  body: JSON.stringify({ detalleSubsanacion: detalle })
  });
 
- if (!res.ok) throw new Error('Error al registrar subsanación');
+ if (!res.ok) {
+ const err = await res.json().catch(() => ({}));
+ throw new Error(err.message || 'Error al registrar subsanación');
+ }
 
  cerrarModalSubsanarCiudadano();
  toast('Subsanación ingresada con éxito a la Mesa de Partes Virtual.', 'success');
@@ -1582,7 +1677,7 @@ function abrirModalItseAnexo1() {
  // Precargar nombres, DNI/RUC, teléfono, correo, representante
  const txtTitular = valor('nombreTitular') || (state.usuario ? state.usuario.nombreCompleto : '');
  const txtDoc = valor('documentoIdentidad') || (state.usuario ? state.usuario.username : '');
- const txtTel = valor('telefonoContacto') || '';
+ const txtTel = valor('telefono') || valor('telefonoContacto') || '';
  const txtDom = valor('direccionFiscal') || '';
  const txtEmail = valor('correoElectronico') || (state.usuario ? state.usuario.email : '');
 
@@ -1900,11 +1995,14 @@ async function guardarFormularioItse4(descargar = false) {
  try {
  const expPayload = {
  numeroTramite: dto.numeroTramite,
+ nombreTitular: dto.titular,
  titular: dto.titular,
  documentoIdentidad: valor('documentoIdentidad') || '42567891',
  nombreComercial: dto.nombreComercial,
+ direccionEstablecimiento: dto.direccion,
  direccion: dto.direccion,
  areaMetrosCuadrados: dto.area,
+ giroNegocio: dto.giro,
  giro: dto.giro,
  nivelRiesgo: 'MEDIO'
  };
@@ -2041,10 +2139,13 @@ async function generarBlobPorCodigo(codigo) {
  endpoint = '/api/formularios/anexo3-matriz-riesgo-itse';
  payload = {
  numeroTramite: state.borradorId ? `BORR-${state.borradorId.substring(0, 8)}` : 'EXP-BORRADOR',
+ nombreTitular: valor('nombreTitular') || 'Titular Solicitante',
  titular: valor('nombreTitular') || 'Titular Solicitante',
  nombreComercial: valor('nombreComercial') || 'Establecimiento',
+ direccionEstablecimiento: valor('direccionEstablecimiento') || 'Jr. 28 de Julio',
  direccion: valor('direccionEstablecimiento') || 'Jr. 28 de Julio',
  areaMetrosCuadrados: parseFloat(valor('areaMetrosCuadrados')) || 85.50,
+ giroNegocio: valor('giroNegocio') || 'Comercio',
  giro: valor('giroNegocio') || 'Comercio',
  nivelRiesgo: formatosDigitalesState.nivelCalculado || 'MEDIO'
  };
@@ -2052,10 +2153,13 @@ async function generarBlobPorCodigo(codigo) {
  endpoint = '/api/formularios/anexo4-condiciones-seguridad';
  payload = {
  numeroTramite: state.borradorId ? `BORR-${state.borradorId.substring(0, 8)}` : 'EXP-BORRADOR',
+ nombreTitular: valor('nombreTitular') || 'Titular Solicitante',
  titular: valor('nombreTitular') || 'Titular Solicitante',
  nombreComercial: valor('nombreComercial') || 'Establecimiento',
+ direccionEstablecimiento: valor('direccionEstablecimiento') || 'Jr. 28 de Julio',
  direccion: valor('direccionEstablecimiento') || 'Jr. 28 de Julio',
  areaMetrosCuadrados: parseFloat(valor('areaMetrosCuadrados')) || 85.50,
+ giroNegocio: valor('giroNegocio') || 'Comercio',
  giro: valor('giroNegocio') || 'Comercio',
  nivelRiesgo: 'MEDIO'
  };
@@ -2063,11 +2167,14 @@ async function generarBlobPorCodigo(codigo) {
  endpoint = '/api/formularios/anexo1-declaracion-jurada';
  payload = {
  numeroTramite: state.borradorId ? `BORR-${state.borradorId.substring(0, 8)}` : 'EXP-BORRADOR',
+ nombreTitular: valor('nombreTitular') || 'Titular Solicitante',
  titular: valor('nombreTitular') || 'Titular Solicitante',
  documentoIdentidad: valor('documentoIdentidad') || '42567891',
  nombreComercial: valor('nombreComercial') || 'Establecimiento',
+ direccionEstablecimiento: valor('direccionEstablecimiento') || 'Jr. 28 de Julio',
  direccion: valor('direccionEstablecimiento') || 'Jr. 28 de Julio',
  areaMetrosCuadrados: parseFloat(valor('areaMetrosCuadrados')) || 85.50,
+ giroNegocio: valor('giroNegocio') || 'Comercio',
  giro: valor('giroNegocio') || 'Comercio',
  nivelRiesgo: 'MEDIO'
  };
