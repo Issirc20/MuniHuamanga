@@ -395,3 +395,45 @@ sequenceDiagram
 | **M10: Verificación QR e Inspector** | **IMPLEMENTADO** | `LicenciaController`, `InspectorLicenciasController`, Leaflet JS (17 tests). |
 | **M11: Notificaciones** | **PARCIAL** | Solo JavaMail SMTP activo; WhatsApp pendiente de integración institucional. |
 | **M12: Administración** | **PARCIAL** | Tarifas TUPA dinámicas implementadas; catálogos PDU pendientes de pantalla UI. |
+
+---
+
+## 6. Diagrama de Despliegue Cloud — Microsoft Azure (Sprint 3)
+
+Representa la infraestructura real desplegada y operativa sobre **Microsoft Azure (*Azure for Students*)** en la región **`Canada Central`**, integrada con **GitHub Actions (CI/CD)** y **Azure Database for PostgreSQL Flexible Server**:
+
+```mermaid
+graph TD
+    classDef userNode fill:#1A365D,stroke:#0F2942,color:#FFFFFF,stroke-width:1.5px;
+    classDef ciNode fill:#2D3748,stroke:#1A202C,color:#FFFFFF,stroke-width:1.5px;
+    classDef azureApp fill:#0078D4,stroke:#004578,color:#FFFFFF,stroke-width:2px;
+    classDef azureDb fill:#1A5276,stroke:#113850,color:#FFFFFF,stroke-width:1.5px;
+    classDef azureReg fill:#0D9488,stroke:#042F2E,color:#FFFFFF,stroke-width:1.5px;
+
+    USUARIOS["<b>Usuarios Externos y Municipales</b><br/>Ciudadanos, Funcionarios, Inspectores y Público QR"]:::userNode
+
+    subgraph GITHUB ["GitHub (CI/CD)"]
+        REPO["<b>Repositorio Git</b><br/>Issirc20/MuniHuamanga<br/>(develop/munihuamanga-v2)"]:::ciNode
+        ACTIONS["<b>GitHub Actions</b><br/>.github/workflows/deploy-azure.yml<br/>Docker Buildx (linux/amd64)"]:::ciNode
+    end
+
+    subgraph AZURE ["Microsoft Azure — rg-munihuamanga (Canada Central)"]
+        ACR["<b>Azure Container Registry</b><br/>acrmunihuamanga2601.azurecr.io<br/>munihuamanga-api:v2.0.1 (Basic)"]:::azureReg
+
+        subgraph ACA ["Azure Container Apps (env-munihuamanga)"]
+            APP["<b>Container App: app-munihuamanga</b><br/>Java 21 LTS + Spring Boot 3.5.16<br/>Monolito Modular + Portales Estáticos<br/>1.0 vCPU / 2.0 GiB | Escala 1-2 réplicas<br/>Ingress HTTPS 443 -> Puerto 8081"]:::azureApp
+        end
+
+        PG[("<b>Azure Database for PostgreSQL 15</b><br/>pg-munihuamanga-2601<br/>Standard_B1ms | 32 GiB | Backup 7d<br/>BD: muni_licencias_db (TLS require)")]:::azureDb
+    end
+
+    REPO -->|"push"| ACTIONS
+    ACTIONS -->|"docker push"| ACR
+    ACR -->|"Image Pull"| APP
+    USUARIOS -->|"HTTPS 443<br/>app-munihuamanga...azurecontainerapps.io"| APP
+    APP -->|"JDBC / HikariCP (TCP 5432 SSL)"| PG
+```
+
+- **URL Pública Operativa:** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io
+- **Documentación detallada del despliegue:** [`docs/despliegue/DESPLIEGUE_AZURE.md`](../despliegue/DESPLIEGUE_AZURE.md)
+

@@ -10,6 +10,21 @@
 ![Concurrencia](https://img.shields.io/badge/Concurrencia-%E2%89%A5150%20tx%20simult%C3%A1neas-success?style=flat-square)
 ![Firma Digital](https://img.shields.io/badge/Firma%20Digital-Fail--Closed%20IOFE-red?style=flat-square)
 ![Marco Legal](https://img.shields.io/badge/Marco%20Legal-Ley%2028976%20%2F%20Ley%2027269%20%2F%20Ley%2029733-red?style=flat-square)
+![Azure](https://img.shields.io/badge/Despliegue-Microsoft%20Azure%20Container%20Apps-0078D4?logo=microsoftazure&style=flat-square)
+
+---
+
+## Despliegue en Vivo — Microsoft Azure (Sprint 3)
+
+El sistema se encuentra integrado y operativo en **Microsoft Azure (*Azure for Students*, región `Canada Central`)** usando **Azure Container Apps**, **Azure Container Registry**, **Azure Database for PostgreSQL 15** y **GitHub Actions CI/CD**:
+
+- **Portal Principal (Inicio):** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io/
+- **Portal Ciudadano:** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io/portal-ciudadano.html
+- **Portal Interno (Backoffice):** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io/portal-interno.html
+- **Verificación Pública QR / Inspector:** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io/verificar-licencia.html
+- **Documentación API (Swagger UI):** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io/swagger-ui.html
+- **Estado de Salud (Actuator + PostgreSQL):** https://app-munihuamanga.salmonhill-80c89bcd.canadacentral.azurecontainerapps.io/actuator/health
+- **Guía técnica completa de despliegue en Azure:** [docs/despliegue/DESPLIEGUE_AZURE.md](docs/despliegue/DESPLIEGUE_AZURE.md)
 
 ---
 
